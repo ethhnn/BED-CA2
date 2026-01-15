@@ -4,7 +4,11 @@
   "description": "BED CA2 nodejs express mysql jwt bcrypt axios/jquery",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "init_tables": "node src/configs/createSchema.js && node src/configs/initTables.js",
+    "reset_tables": "node ./src/configs/initTables.js"
   },
   "repository": {
     "type": "git",
@@ -26,5 +30,14 @@
   "bugs": {
     "url": "https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan/issues"
   },
-  "homepage": "https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan#readme"
+  "homepage": "https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.16.0",
+    "nodemon": "^3.1.11"
+  }
 }
