@@ -1,0 +1,30 @@
+{
+  "name": "bed-ca2-ethanchuwasixuan",
+  "version": "1.0.0",
+  "description": "BED CA2 nodejs express mysql jwt bcrypt axios/jquery",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan.git"
+  },
+  "keywords": [
+    "node",
+    "nodemon",
+    "express",
+    "mysql2",
+    "jwt",
+    "bcrypt",
+    "axios",
+    "jquery",
+    "dotenv"
+  ],
+  "author": "ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan/issues"
+  },
+  "homepage": "https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan#readme"
+}
