@@ -290,3 +290,49 @@ module.exports.getTop10Users = (req, res) => {
 
   userModel.selectTopUsers({ limit: 10 }, callback);
 };
+
+module.exports.validateRoleBody = (req, res, next) => {
+  const { role } = req.body;
+
+  if (!role) {
+    return res.status(400).json({ message: "Missing role." });
+  }
+
+  const allowed = ["admin", "user"]; // intentionally NOT allowing 'rootadmin'
+  if (!allowed.includes(role)) {
+    return res.status(400).json({ message: "Invalid role. Allowed: admin, user." });
+  }
+
+  next();
+};
+
+module.exports.updateUserRole = (req, res) => {
+  const targetUserId = Number(req.params.user_id);
+  const requesterUserId = Number(res.locals.userId);
+  const { role } = req.body;
+
+  //prevent rootadmin from changing their own role
+  if (targetUserId === requesterUserId) {
+    return res.status(403).json({ message: "You cannot change your own role." });
+  }
+
+  const data = {
+    user_id: targetUserId,
+    role
+  };
+
+  const callback = (error, results) => {
+    if (error) {
+      console.error("Error updateUserRole:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+
+    return res.status(200).json({
+      message: "User role updated.",
+      user_id: targetUserId,
+      role
+    });
+  };
+
+  userModel.updateUserRoleById(data, callback);
+};

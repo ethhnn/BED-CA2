@@ -159,4 +159,15 @@ module.exports.selectUserRoleById = (data, callback) =>
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+module.exports.updateUserRoleById = (data, callback) => {
+  const SQLSTATEMENT = `
+    UPDATE User
+    SET role = ?
+    WHERE user_id = ?;
+  `;
+  const VALUES = [data.role, data.user_id];
+
+  pool.query(SQLSTATEMENT, VALUES, callback);
+};
+
 

@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 
+const jwtMiddleware = require("../middlewares/jwtMiddleware");
+const checkAdminMiddleware = require("../middlewares/checkAdminMiddleware");
 const userController = require('../controllers/userController');
 const userCompletionController = require('../controllers/userCompletionController');
 
@@ -47,6 +49,14 @@ router.get("/:user_id/completions",
 router.get("/:user_id/inventory",
   userController.checkUserExists,//404
   userController.getInventoryByUser//200
+);
+
+router.put("/:user_id/role",
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyRootAdmin,
+  userController.validateRoleBody,
+  userController.checkUserExists,
+  userController.updateUserRole
 );
 
 // =====================
