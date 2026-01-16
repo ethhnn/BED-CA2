@@ -12,7 +12,6 @@ const userCompletionController = require('../controllers/userCompletionControlle
 
 router.put("/claim",
   jwtMiddleware.verifyToken,
-  userController.validateClaimBody,        // 400
   userController.checkUserExistsBody,      // 404
   userController.checkNotClaimedToday,     // 409
   userController.getTop3Users,             // 403

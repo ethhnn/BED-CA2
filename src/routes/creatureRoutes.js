@@ -29,7 +29,6 @@ router.get("/all/:user_id",
 
 router.post("/start",
   jwtMiddleware.verifyToken,
-  creatureController.validateStartCreature,//400
   creatureController.checkUserExists,//404
   creatureController.checkCreatureExists,//404
   creatureController.checkUserHasNoCreature,//409
@@ -38,7 +37,6 @@ router.post("/start",
 
 router.put("/useitem",
   jwtMiddleware.verifyToken,
-  creatureController.validateUseItemBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkActiveCreatureExists,//404
   creatureController.checkInventoryHasItem,//404
@@ -51,7 +49,6 @@ router.put("/useitem",
 
 router.put("/evolve",
   jwtMiddleware.verifyToken,
-  creatureController.validateEvolveBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkActiveCreatureExists,//404
   creatureController.applyDailyResetIfNeeded,
@@ -64,7 +61,6 @@ router.put("/evolve",
 
 router.post("/new",
   jwtMiddleware.verifyToken,
-  creatureController.validateNewStarterBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkCreatureExists,//404
   creatureController.checkAllOwnedAreStage3,//409
@@ -75,7 +71,6 @@ router.post("/new",
 
 router.put("/switch",
   jwtMiddleware.verifyToken,
-  creatureController.validateSwitchBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkUserOwnsCreature,//404
   creatureController.checkNotAlreadyActive,//409

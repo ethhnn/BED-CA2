@@ -2,27 +2,9 @@ const shopModel = require("../models/shopModel");
 const userModel = require("../models/userModel");
 const creatureModel = require("../models/creatureModel");
 
-// Validate buy request body
-module.exports.validateBuyBody = (req, res, next) => {
-  const { user_id, item_id, quantity } = req.body;
-
-  if (!user_id || !item_id) {
-    return res.status(400).json({ message: "user_id and item_id are required." });
-  }
-  if (isNaN(user_id) || isNaN(item_id)) {
-    return res.status(400).json({ message: "user_id and item_id must be numbers." });
-  }
-
-  if (quantity !== undefined && (isNaN(quantity) || Number(quantity) <= 0)) {
-    return res.status(400).json({ message: "quantity must be a positive number." });
-  }
-
-  next();
-};
-
 // Middleware: ensure user exists
 module.exports.checkUserExists = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
@@ -81,7 +63,7 @@ module.exports.checkSufficientPoints = (req, res, next) => {
 // Middleware: deduct user points for purchase
 module.exports.deductUserPoints = (req, res, next) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     cost: req.totalCost
   };
 
@@ -99,7 +81,7 @@ module.exports.deductUserPoints = (req, res, next) => {
 // Middleware: check if inventory row already exists for this user + item
 module.exports.checkInventoryRow = (req, res, next) => {
     const data = {
-        user_id: req.body.user_id,
+        user_id: res.locals.userId,
         item_id: req.body.item_id
     };
 
@@ -122,7 +104,7 @@ module.exports.insertOrUpdateInventory = (req, res, next) => {
     const qty = req.qty ? req.qty : 1;
 
     const data = {
-        user_id: req.body.user_id,
+        user_id: res.locals.userId,
         item_id: req.body.item_id,
         quantity: qty
     };
@@ -162,7 +144,7 @@ module.exports.sendBuySuccess = (req, res) => {
 
 // Middleware: check user's active creature for discount benefit
 module.exports.checkActiveCreatureBenefit = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId };
 
   const callback = (error, results) => {
     if (error) {
@@ -216,4 +198,36 @@ module.exports.getAllShopItems = (req, res) => {
   };
 
   shopModel.getAllShopItems(callback);
+};
+
+// Validate buy request body
+module.exports.validateBuyBody = (req, res, next) => {
+  const { item_id, quantity } = req.body;
+
+  if (!item_id) {
+    return res.status(400).json({
+      message: "item_id is required."
+    });
+  }
+
+  if (isNaN(item_id)) {
+    return res.status(400).json({
+      message: "item_id must be a number."
+    });
+  }
+
+  // quantity optional; must be positive number if provided
+  if (quantity !== undefined) {
+    const q = Number(quantity);
+    if (isNaN(q) || q <= 0) {
+      return res.status(400).json({
+        message: "quantity must be a positive number."
+      });
+    }
+    req.qty = q; // normalize quantity
+  } else {
+    req.qty = 1; // default quantity
+  }
+
+  next();
 };

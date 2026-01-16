@@ -13,7 +13,6 @@ router.get("/items",
 
 router.post("/buy",
   jwtMiddleware.verifyToken,
-  shopController.validateBuyBody,// 400
   shopController.checkUserExists,// 404
   shopController.checkShopItemExists,// 404
   shopController.checkActiveCreatureBenefit,// 404

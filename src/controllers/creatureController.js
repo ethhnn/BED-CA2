@@ -45,28 +45,9 @@ module.exports.getAllCreaturesByUserId = (req, res) => {
     creatureModel.getAllCreaturesByUserId(data, callback);
 };
 
-// Validate body for starting creature
-module.exports.validateStartCreature = (req, res, next) => {
-  const { user_id, creature_id } = req.body;
-
-  if (!user_id || !creature_id) {
-    return res.status(400).json({
-      message: "user_id and creature_id are required."
-    });
-  }
-
-  if (isNaN(user_id) || isNaN(creature_id)) {
-    return res.status(400).json({
-      message: "user_id and creature_id must be numbers."
-    });
-  }
-
-  next();
-};
-
 // Ensure user does NOT already own any creature
 module.exports.checkUserHasNoCreature = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId };
 
   const callback = (error, results) => {
     if (error) {
@@ -89,7 +70,7 @@ module.exports.checkUserHasNoCreature = (req, res, next) => {
 // Create starter creature (stage 1, active)
 module.exports.createStarterCreature = (req, res) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     creature_id: req.body.creature_id
   };
 
@@ -105,37 +86,6 @@ module.exports.createStarterCreature = (req, res) => {
   };
 
   creatureModel.insertStarterCreature(data, callback);
-};
-
-// Validate body for using item
-module.exports.validateUseItemBody = (req, res, next) => {
-    const { user_id, item_id, quantity } = req.body;
-
-    if (!user_id || !item_id) {
-        return res.status(400).json({
-            message: "user_id and item_id are required."
-        });
-    }
-
-    if (isNaN(user_id) || isNaN(item_id)) {
-        return res.status(400).json({
-            message: "user_id and item_id must be numbers."
-        });
-    }
-
-    // quantity optional; default 1
-    if (quantity !== undefined) {
-        if (isNaN(quantity) || Number(quantity) <= 0) {
-            return res.status(400).json({
-                message: "quantity must be a positive number."
-            });
-        }
-        req.qty = Number(quantity);
-    } else {
-        req.qty = 1;
-    }
-
-    next();
 };
 
 // Check user exists (body user_id)
@@ -161,7 +111,7 @@ module.exports.checkUserExists = (req, res, next) => {
 
 // Check active creature exists
 module.exports.checkActiveCreatureExists = (req, res, next) => {
-    const data = { user_id: req.body.user_id };
+    const data = { user_id: res.locals.userId };
 
     const callback = (error, results) => {
         if (error) {
@@ -185,7 +135,7 @@ module.exports.checkActiveCreatureExists = (req, res, next) => {
 // Check inventory has item
 module.exports.checkInventoryHasItem = (req, res, next) => {
     const data = {
-        user_id: req.body.user_id,
+        user_id: res.locals.userId,
         item_id: req.body.item_id
     };
 
@@ -225,7 +175,7 @@ module.exports.checkInventoryQuantity = (req, res, next) => {
 
 // Reset daily satisfaction if new day
 module.exports.applyDailyResetIfNeeded = (req, res, next) => {
-    const data = { user_id: req.body.user_id };
+    const data = { user_id: res.locals.userId };
 
     const callback = (error, results) => {
         if (error) {
@@ -253,7 +203,7 @@ module.exports.applyDailyResetIfNeeded = (req, res, next) => {
 // Consume item from inventory
 module.exports.consumeInventoryItem = (req, res, next) => {
     const data = {
-        user_id: req.body.user_id,
+        user_id: res.locals.userId,
         item_id: req.body.item_id,
         quantity: req.qty
     };
@@ -277,7 +227,7 @@ module.exports.increaseSatisfaction = (req, res, next) => {
     const totalGain = gainPerItem * Number(req.qty);
 
     const data = {
-        user_id: req.body.user_id,
+        user_id: res.locals.userId,
         add_value: totalGain
     };
 
@@ -319,18 +269,6 @@ module.exports.sendUseItemResult = (req, res) => {
     creatureModel.selectActiveCreatureFull(data, callback);
 };
 
-//Validate body for evolve
-module.exports.validateEvolveBody = (req, res, next) => {
-  const { user_id } = req.body;
-
-  if (!user_id || isNaN(user_id)) {
-    return res.status(400).json({
-      message: "user_id is required and must be a number."
-    });
-  }
-
-  next();
-};
 
 // Block if already max stage
 module.exports.checkNotMaxStage = (req, res, next) => {
@@ -369,7 +307,7 @@ module.exports.checkEvolveRequirementsAND = (req, res, next) => {
 
 // Increase creature stage
 module.exports.evolveCreature = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId };
 
   const callback = (error) => {
     if (error) {
@@ -384,7 +322,7 @@ module.exports.evolveCreature = (req, res, next) => {
 
 // Reset evolution progress after evolve
 module.exports.resetEvoProgress = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error) => {
     if (error) {
@@ -416,18 +354,6 @@ module.exports.sendEvolveResult = (req, res) => {
   creatureModel.selectActiveCreatureFull(data, callback);
 };
 
-//Validate body for new starter
-module.exports.validateNewStarterBody = (req, res, next) => {
-  const { user_id, creature_id } = req.body;
-
-  if (!user_id || !creature_id) {
-    return res.status(400).json({ message: "user_id and creature_id are required." });
-  }
-  if (isNaN(user_id) || isNaN(creature_id)) {
-    return res.status(400).json({ message: "user_id and creature_id must be numbers." });
-  }
-  next();
-};
 
 //check if creature exist
 module.exports.checkCreatureExists = (req, res, next) => {
@@ -450,7 +376,7 @@ module.exports.checkCreatureExists = (req, res, next) => {
 
 //check if all creature owned by user are at max stage(stage3)
 module.exports.checkAllOwnedAreStage3 = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
@@ -475,7 +401,7 @@ module.exports.checkAllOwnedAreStage3 = (req, res, next) => {
 //check that user does not already own target creature
 module.exports.checkUserDoesNotOwnCreature = (req, res, next) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     creature_id: req.body.creature_id
   };
 
@@ -499,7 +425,7 @@ module.exports.checkUserDoesNotOwnCreature = (req, res, next) => {
 
 //deactivate all creature(set active to 0)
 module.exports.deactivateAllCreatures = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
@@ -513,7 +439,7 @@ module.exports.deactivateAllCreatures = (req, res, next) => {
 };
 module.exports.createNewStarterCreature = (req, res) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     creature_id: req.body.creature_id
   };
 
@@ -542,18 +468,6 @@ module.exports.createNewStarterCreature = (req, res) => {
   creatureModel.insertNewStarterUserCreature(data, callback);
 };
 
-//Validate body for switch
-module.exports.validateSwitchBody = (req, res, next) => {
-  const { user_id, creature_id } = req.body;
-
-  if (!user_id || !creature_id) {
-    return res.status(400).json({ message: "user_id and creature_id are required." });
-  }
-  if (isNaN(user_id) || isNaN(creature_id)) {
-    return res.status(400).json({ message: "user_id and creature_id must be numbers." });
-  }
-  next();
-};
 
 // Ensure user owns target creature
 module.exports.checkUserOwnsCreature = (req, res, next) => {
@@ -590,7 +504,7 @@ module.exports.checkNotAlreadyActive = (req, res, next) => {
 // Activate chosen creature
 module.exports.activateChosenCreature = (req, res) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     creature_id: req.body.creature_id
   };
 
@@ -625,4 +539,93 @@ module.exports.getAllCreatures = (req, res) => {
   };
 
   creatureModel.getAllCreatures(callback);
+};
+
+// Validate body for starting creature
+module.exports.validateStartCreature = (req, res, next) => {
+  const { creature_id } = req.body;
+
+  if (!creature_id) {
+    return res.status(400).json({
+      message: "creature_id is required."
+    });
+  }
+
+  if (isNaN(creature_id)) {
+    return res.status(400).json({
+      message: "creature_id must be a number."
+    });
+  }
+
+  next();
+};
+
+// Validate body for using item
+module.exports.validateUseItemBody = (req, res, next) => {
+  const { item_id, quantity } = req.body;
+
+  if (!item_id) {
+    return res.status(400).json({
+      message: "item_id is required."
+    });
+  }
+
+  if (isNaN(item_id)) {
+    return res.status(400).json({
+      message: "item_id must be a number."
+    });
+  }
+
+  // quantity optional; default 1
+  if (quantity !== undefined) {
+    const q = Number(quantity);
+    if (isNaN(q) || q <= 0) {
+      return res.status(400).json({
+        message: "quantity must be a positive number."
+      });
+    }
+    req.qty = q;
+  } else {
+    req.qty = 1;
+  }
+
+  next();
+};
+
+//Validate body for new starter
+module.exports.validateNewStarterBody = (req, res, next) => {
+  const { creature_id } = req.body;
+
+  if (!creature_id) {
+    return res.status(400).json({
+      message: "creature_id is required."
+    });
+  }
+
+  if (isNaN(creature_id)) {
+    return res.status(400).json({
+      message: "creature_id must be a number."
+    });
+  }
+
+  next();
+};
+
+//Validate body for switch
+module.exports.validateSwitchBody = (req, res, next) => {
+  const { creature_id } = req.body;
+
+  if (!creature_id) {
+    return res.status(400).json({
+      message: "creature_id is required."
+    });
+  }
+
+  if (isNaN(creature_id)) {
+    return res.status(400).json({
+      message: "creature_id must be a number."
+    });
+  }
+
+  next();
 };

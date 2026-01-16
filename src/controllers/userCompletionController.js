@@ -173,7 +173,7 @@ module.exports.deleteCompletionById = (req,res,next) =>
 
 // Middleware: get active creature benefit info and store on req
 module.exports.checkActiveCreatureAndExtractBenefit = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
@@ -283,7 +283,7 @@ module.exports.applyCreatureBenefitToPoints = (req, res, next) => {
 
 // Middleware: increment evo counter after completion
 module.exports.incrementEvoChallengeCount = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {

@@ -112,26 +112,11 @@ module.exports.updateUserById = (req, res) =>
 
     userModel.updateUserById(data, callback);
 }
-
-// Middleware for claim route
-module.exports.validateClaimBody = (req, res, next) => {
-  const { user_id } = req.body;
-
-  if (!user_id) {
-    return res.status(400).json({ message: "user_id is required." });
-  }
-  if (isNaN(user_id)) {
-    return res.status(400).json({ message: "user_id must be a number." });
-  }
-
-  next();
-};
-
 // Middleware: ensure user exists using body user_id
 // Also stores user row into req.user
 module.exports.checkUserExistsBody = (req, res, next) =>
 {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
@@ -199,7 +184,7 @@ module.exports.getTop3Users = (req, res, next) => {
 // Middleware: give reward item (upsert into inventory)
 module.exports.giveLeaderboardItem = (req, res, next) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     item_id: req.rewardItemId
   };
 
@@ -216,7 +201,7 @@ module.exports.giveLeaderboardItem = (req, res, next) => {
 
 // Middleware: mark claim date as today (prevents repeated claiming)
 module.exports.markClaimedToday = (req, res, next) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId};
 
   const callback = (error, results) => {
     if (error) {
