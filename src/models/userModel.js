@@ -158,4 +158,12 @@ module.exports.updateUserRoleById = (data, callback) => {
   pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+module.exports.deleteUserById = (data, callback) => {
+  const SQL = `
+    DELETE FROM User
+    WHERE user_id = ?
+  `;
+  pool.query(SQL, [data.user_id], callback);
+};
+
 

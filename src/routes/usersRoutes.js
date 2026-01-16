@@ -29,6 +29,13 @@ router.get("/leaderboard/top10",
   userController.getTop10Users //200
 );
 
+router.delete("/me",
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,   // uses req.params.user_id
+  userController.deleteUserById     // you will implement
+);
+
 // =====================
 // COLLECTION ROUTES
 // =====================
@@ -66,6 +73,12 @@ router.put("/:user_id/role",
 // =====================
 // PARAMETER ROUTES
 // =====================
+router.delete("/:user_id",
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
+  userController.checkUserExists,
+  userController.deleteUserById
+);
 
 router.get("/me",
   jwtMiddleware.verifyToken,

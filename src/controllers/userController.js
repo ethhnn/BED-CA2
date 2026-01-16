@@ -297,3 +297,21 @@ module.exports.updateUserRole = (req, res) => {
 
   userModel.updateUserRoleById(data, callback);
 };
+
+module.exports.deleteUserById = (req, res) => {
+  const data = { user_id: req.params.user_id };
+
+  userModel.deleteUserById(data, (err, result) => {
+    if (err) {
+      console.error("deleteUserById:", err);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+
+    // safety check (normally already handled by checkUserExists middleware)
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    return res.status(204).send();
+  });
+};
