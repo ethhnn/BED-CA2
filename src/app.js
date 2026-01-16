@@ -2,6 +2,8 @@
 // INCLUDES
 //////////////////////////////////////////////////////
 const express = require('express');
+const cors = require("cors");
+const helmet = require("helmet");
 
 //////////////////////////////////////////////////////
 // CREATE APP
@@ -13,19 +15,19 @@ const app = express();
 //////////////////////////////////////////////////////
 app.use(express.json()); // absolutely needed
 app.use(express.urlencoded({extended:false})); // not required for BED but easy to use with POSTMAN
-
-// For CA2 we will also have static files served
-// app.use(express.static('public));
+app.use(helmet());
+app.use(cors());
 
 //////////////////////////////////////////////////////
 // SETUP ROUTES
 //////////////////////////////////////////////////////
-// app.get('/', (req, res) => {
-//   res.send('I am Alive!')
-// })
+const mainRoutes = require('./routes/mainRoutes');
+app.use("/api", mainRoutes);
 
-const mainRoutes = require('./routes/mainRoutes');// all other division of work done in mainRoutes.js
-app.use("/", mainRoutes);
+//////////////////////////////////////////////////////
+// SETUP STATIC FILES
+//////////////////////////////////////////////////////
+app.use("/", express.static('public'));
 
 //////////////////////////////////////////////////////
 // EXPORT APP
