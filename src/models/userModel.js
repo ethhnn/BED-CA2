@@ -12,18 +12,6 @@ module.exports.checkIfUserExists = (data, callback) =>
     pool.query(SQLSTATEMENT, VALUES, callback);
 }
 
-// Create a new user with default points
-module.exports.createNewUser = (data, callback) =>
-{
-    const SQLSTATEMENT = `
-    INSERT INTO user (username)
-    VALUES (?);
-    `;
-    const VALUES = [data.username];
-
-    pool.query(SQLSTATEMENT, VALUES, callback);
-}
-
 // Retrieve all users
 module.exports.getAllUser = (callback) =>{
     const SQLSTATEMENT = `

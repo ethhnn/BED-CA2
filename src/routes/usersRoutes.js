@@ -28,11 +28,6 @@ router.get("/leaderboard/top10",
 // COLLECTION ROUTES
 // =====================
 
-router.post('/',
-  userController.checkIfUserExists,//409
-  userController.createNewUser//201
-);
-
 router.get('/',
   userController.getAllUser//200
 );
