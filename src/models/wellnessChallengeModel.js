@@ -1,16 +1,14 @@
 const pool = require('../services/db');
 
 // Create a new wellness challenge
-module.exports.createNewChallenge = (data, callback) =>
-{
+module.exports.createNewChallenge = (data, callback) => {
     const SQLSTATEMENT = `
-    INSERT INTO wellnesschallenge (description,creator_id,points)
-    VALUES (?,?,?);
+    INSERT INTO WellnessChallenge (description, creator_id, points)
+    VALUES (?, ?, ?);
     `;
-    const VALUES = [data.description,data.user_id,data.points];
-
+    const VALUES = [data.description, data.user_id, data.points];
     pool.query(SQLSTATEMENT, VALUES, callback);
-}
+};
 
 // Retrieve all wellness challenges
 module.exports.getAllChallenges = (callback) =>{

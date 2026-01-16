@@ -146,4 +146,17 @@ module.exports.selectTopUsers = (data, callback) => {
   pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+module.exports.selectUserRoleById = (data, callback) =>
+{
+    const SQLSTATEMENT = `
+    SELECT role
+    FROM User
+    WHERE user_id = ?;
+    `;
+
+    const VALUES = [data.user_id];
+
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};
+
 

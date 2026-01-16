@@ -20,9 +20,13 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE User (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('user', 'admin', 'rootadmin') DEFAULT 'user',
   points INT DEFAULT 0,
   last_leaderboard_claim DATE,
-  UNIQUE (username)
+  UNIQUE (username),
+  UNIQUE (email)
 );
 
 CREATE TABLE WellnessChallenge (
@@ -100,22 +104,26 @@ CREATE TABLE UserInventory (
 -- 13 noActive               (user exists; no active creature seeded here)
 -- 14 EvolveReadyUser        (meets evolve requirements TODAY -> /creature/evolve 200)
 -- 15 NoActiveCreatureUser   (has creatures but NONE active -> active creature not found 404)
-INSERT INTO User (username, points, last_leaderboard_claim) VALUES
-('TopOne', 300, NULL),
-('TopTwo', 250, CURDATE()),
-('TopThree', 200, NULL),
-('MidUser', 150, NULL),
-('PoorUser', 0, NULL),
-('StarterUser', 10, NULL),
-('NoCreatureShopUser', 100, NULL),
-('MaxStageUser', 120, NULL),
-('ResetTrapUser', 120, NULL),
-('NewStarterBlockedUser', 120, NULL),
-('NewStarterAllowedUser', 120, NULL),
-('ChooseStarter', 0, NULL),
-('noActive', 0, NULL),
-('EvolveReadyUser', 120, NULL),
-('NoActiveCreatureUser', 120, NULL);
+
+INSERT INTO User (username, email, password_hash, role, points, last_leaderboard_claim) VALUES
+('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 300, NULL),
+('TopTwo', 'toptwo@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 250, CURDATE()),
+('TopThree', 'topthree@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 200, NULL),
+('MidUser', 'miduser@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 150, NULL),
+('PoorUser', 'poor@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 0, NULL),
+('StarterUser', 'starter@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 10, NULL),
+('NoCreatureShopUser', 'nocs@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 100, NULL),
+('MaxStageUser', 'max@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+('ResetTrapUser', 'reset@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+('NewStarterBlockedUser', 'blocked@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+('NewStarterAllowedUser', 'allowed@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+('ChooseStarter', 'choose@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 0, NULL),
+('noActive', 'noactive@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 0, NULL),
+('EvolveReadyUser', 'evolve@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+('NoActiveCreatureUser', 'noactivecreature@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 120, NULL),
+
+('admin', 'admin@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'rootadmin', 0, NULL);
+
 
 -- =================
 -- SEED CHALLENGES

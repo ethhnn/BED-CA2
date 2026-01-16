@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 
+const jwtMiddleware = require("../middlewares/jwtMiddleware");
+const checkAdminMiddleware = require("../middlewares/checkAdminMiddleware");
 const wellnessChallengeController = require('../controllers/wellnessChallengeController');
 const userCompletionController = require('../controllers/userCompletionController');
 
@@ -8,8 +10,10 @@ const userCompletionController = require('../controllers/userCompletionControlle
 // COLLECTION ROUTES
 // =====================
 
-router.post('/',
-  wellnessChallengeController.createNewChallenge //201,400
+router.post("/",
+    jwtMiddleware.verifyToken,
+    checkAdminMiddleware.verifyAdminOrRootAdmin,
+    wellnessChallengeController.createNewChallenge
 );
 
 router.get('/',

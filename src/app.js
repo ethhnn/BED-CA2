@@ -14,7 +14,7 @@ const app = express();
 // USES
 //////////////////////////////////////////////////////
 app.use(express.json()); // absolutely needed
-app.use(express.urlencoded({extended:false})); // not required for BED but easy to use with POSTMAN
+app.use(express.urlencoded({ extended: false })); // optional, OK
 app.use(helmet());
 app.use(cors());
 
@@ -22,7 +22,10 @@ app.use(cors());
 // SETUP ROUTES
 //////////////////////////////////////////////////////
 const mainRoutes = require('./routes/mainRoutes');
-app.use("/api", mainRoutes);
+const jwtBcryptRoutes = require('./routes/jwtBcryptRoutes');
+
+app.use("/", mainRoutes);
+app.use("/auth", jwtBcryptRoutes); 
 
 //////////////////////////////////////////////////////
 // SETUP STATIC FILES

@@ -2,28 +2,29 @@ const wellnessChallengeModel = require("../models/wellnessChallengeModel.js");
 
 // Create a new wellness challenge
 module.exports.createNewChallenge = (req, res) => {
-    const { description,user_id,points } = req.body;
-    // Basic body validation
-    if (description == null || user_id == null || points == null) {
-        return res.status(400).json({ message: "Missing Description or user ID or Points." });
+    const { description, points } = req.body;
+
+    // creator comes from token
+    const user_id = res.locals.userId;
+
+    if (description == null || points == null) {
+        return res.status(400).json({ message: "Missing Description or Points." });
     }
-    const data = {description,user_id,points};
+
+    const data = { description, user_id, points };
 
     const callback = (error, results) => {
         if (error) {
             console.error("Error createNewChallenge:", error);
-            return res.status(500).json({message: "Internal server error"});
-        }
-        else{
-            // Return created challenge
-            res.status(201).json({
-                "challenge_id":results.insertId,
-                "description":description,
-                "creator_id": user_id,
-                "points":points
-            });
+            return res.status(500).json({ message: "Internal server error" });
         }
 
+        res.status(201).json({
+            challenge_id: results.insertId,
+            description: description,
+            creator_id: user_id,
+            points: points
+        });
     };
 
     wellnessChallengeModel.createNewChallenge(data, callback);
