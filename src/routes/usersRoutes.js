@@ -6,6 +6,11 @@ const checkAdminMiddleware = require("../middlewares/checkAdminMiddleware");
 const userController = require('../controllers/userController');
 const userCompletionController = require('../controllers/userCompletionController');
 
+const attachMeUserIdParam = (req, res, next) => {
+  req.params.user_id = res.locals.userId;
+  next();
+};
+
 // =====================
 // FIXED / SPECIFIC ROUTES
 // =====================
@@ -36,14 +41,16 @@ router.get('/',
 // USER-SCOPED SUB-ROUTES
 // =====================
 
-router.get("/:user_id/completions",
+router.get("/me/completions",
   jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
   userController.checkUserExists,//404
   userCompletionController.getCompletionsByUserId//200
 );
 
-router.get("/:user_id/inventory",
+router.get("/me/inventory",
   jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
   userController.checkUserExists,//404
   userController.getInventoryByUser//200
 );
@@ -60,14 +67,16 @@ router.put("/:user_id/role",
 // PARAMETER ROUTES
 // =====================
 
-router.get("/:user_id",
+router.get("/me",
   jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
   userController.checkUserExists,//404
   userController.getUserById//200
 );
 
-router.put("/:user_id",
+router.put("/me",
   jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
   userController.checkUserExists,//404 
   userController.checkIfUserExists,//409 & 400
   userController.updateUserById//200

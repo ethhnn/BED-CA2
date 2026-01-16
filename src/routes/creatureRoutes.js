@@ -5,6 +5,11 @@ const jwtMiddleware = require("../middlewares/jwtMiddleware");
 const userController = require('../controllers/userController');
 const creatureController = require('../controllers/creatureController');
 
+const attachMeUserIdParam = (req, res, next) => {
+  req.params.user_id = res.locals.userId;
+  next();
+};
+
 // =====================
 // COLLECTION ROUTES
 // =====================
