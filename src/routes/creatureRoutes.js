@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
+const jwtMiddleware = require("../middlewares/jwtMiddleware");
 const userController = require('../controllers/userController');
 const creatureController = require('../controllers/creatureController');
 
@@ -17,6 +18,7 @@ router.get("/",
 // =====================
 
 router.get("/all/:user_id",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404
   creatureController.getAllCreaturesByUserId //200
 );
@@ -26,6 +28,7 @@ router.get("/all/:user_id",
 // =====================
 
 router.post("/start",
+  jwtMiddleware.verifyToken,
   creatureController.validateStartCreature,//400
   creatureController.checkUserExists,//404
   creatureController.checkCreatureExists,//404
@@ -34,6 +37,7 @@ router.post("/start",
 );
 
 router.put("/useitem",
+  jwtMiddleware.verifyToken,
   creatureController.validateUseItemBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkActiveCreatureExists,//404
@@ -46,6 +50,7 @@ router.put("/useitem",
 );
 
 router.put("/evolve",
+  jwtMiddleware.verifyToken,
   creatureController.validateEvolveBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkActiveCreatureExists,//404
@@ -58,6 +63,7 @@ router.put("/evolve",
 );
 
 router.post("/new",
+  jwtMiddleware.verifyToken,
   creatureController.validateNewStarterBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkCreatureExists,//404
@@ -68,6 +74,7 @@ router.post("/new",
 );
 
 router.put("/switch",
+  jwtMiddleware.verifyToken,
   creatureController.validateSwitchBody,//400
   creatureController.checkUserExists,//404
   creatureController.checkUserOwnsCreature,//404
@@ -81,6 +88,7 @@ router.put("/switch",
 // =====================
 
 router.get("/:user_id",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404
   creatureController.getActiveCreatureById//200,404
 );

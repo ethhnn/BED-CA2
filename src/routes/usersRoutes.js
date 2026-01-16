@@ -11,6 +11,7 @@ const userCompletionController = require('../controllers/userCompletionControlle
 // =====================
 
 router.put("/claim",
+  jwtMiddleware.verifyToken,
   userController.validateClaimBody,        // 400
   userController.checkUserExistsBody,      // 404
   userController.checkNotClaimedToday,     // 409
@@ -37,11 +38,13 @@ router.get('/',
 // =====================
 
 router.get("/:user_id/completions",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404
   userCompletionController.getCompletionsByUserId//200
 );
 
 router.get("/:user_id/inventory",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404
   userController.getInventoryByUser//200
 );
@@ -59,11 +62,13 @@ router.put("/:user_id/role",
 // =====================
 
 router.get("/:user_id",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404
   userController.getUserById//200
 );
 
 router.put("/:user_id",
+  jwtMiddleware.verifyToken,
   userController.checkUserExists,//404 
   userController.checkIfUserExists,//409 & 400
   userController.updateUserById//200

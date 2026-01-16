@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const jwtMiddleware = require("../middlewares/jwtMiddleware");
 const shopController = require('../controllers/shopController');
 
 // =====================
@@ -11,6 +12,7 @@ router.get("/items",
 );
 
 router.post("/buy",
+  jwtMiddleware.verifyToken,
   shopController.validateBuyBody,// 400
   shopController.checkUserExists,// 404
   shopController.checkShopItemExists,// 404

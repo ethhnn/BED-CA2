@@ -25,6 +25,7 @@ router.get('/',
 // =====================
 
 router.post('/:challenge_id',
+  jwtMiddleware.verifyToken,
   userCompletionController.checkUserExists,//404
   userCompletionController.checkChallengeExistsAndExtractPoints,//404
   userCompletionController.checkActiveCreatureAndExtractBenefit,//404
@@ -45,11 +46,13 @@ router.get('/:challenge_id',
 );
 
 router.put('/:challenge_id',
+  jwtMiddleware.verifyToken,
   wellnessChallengeController.errorChecks, //400,404,403
   wellnessChallengeController.updateChallengeById//200
 );
 
 router.delete('/:challenge_id',
+  jwtMiddleware.verifyToken,
   userCompletionController.deleteCompletionById,
   wellnessChallengeController.deleteChallengeById//404,200
 );
