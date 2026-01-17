@@ -4,7 +4,8 @@ const creatureModel = require("../models/creatureModel");
 // Middleware: check user exists (body user_id)
 module.exports.checkUserExists = (req, res, next) =>
 {
-    const { user_id,details } = req.body;
+    const user_id = res.locals.userId;  
+    const { details } = req.body;          
     const data = {
         challenge_id: req.params.challenge_id,
         user_id,
@@ -32,7 +33,8 @@ module.exports.checkUserExists = (req, res, next) =>
 
 // Middleware: check challenge exists and store challenge points on req
 module.exports.checkChallengeExistsAndExtractPoints= (req, res,next) =>{
-    const { user_id,details } = req.body;
+    const user_id = res.locals.userId;  
+    const { details } = req.body;
     const data = {
         challenge_id: req.params.challenge_id,
         user_id,
@@ -56,7 +58,8 @@ module.exports.checkChallengeExistsAndExtractPoints= (req, res,next) =>{
 
 // Middleware: create completion record and store completion_id on req
 module.exports.createCompletionRecord = (req, res,next) =>{ 
-    const { user_id,details } = req.body;
+    const user_id = res.locals.userId;  
+    const { details } = req.body;
     const data = {
         challenge_id: req.params.challenge_id,
         user_id,
@@ -80,7 +83,8 @@ module.exports.createCompletionRecord = (req, res,next) =>{
 
 // Middleware: add points to user (uses creature bonus if present)
 module.exports.addPoints = (req, res,next) =>{
-    const { user_id,details } = req.body;
+    const user_id = res.locals.userId;  
+    const { details } = req.body;
     const data = {
         points:req.finalPoints ?? req.points,
         challenge_id: req.params.challenge_id,
@@ -102,7 +106,8 @@ module.exports.addPoints = (req, res,next) =>{
 
 // Final handler for POST completion route
 module.exports.sendStatus =(req,res) =>{
-    const { user_id,details } = req.body;
+    const user_id = res.locals.userId;  
+    const { details } = req.body;
     return res.status(201).json({
                     "complete_id":req.completion_id,
                     "challenge_id":req.params.challenge_id,
@@ -249,7 +254,7 @@ module.exports.applyCreatureBenefitToPoints = (req, res, next) => {
 
   // Terranox style: milestone every N completions
   if (benefitType === "CHALLENGE_MILESTONE") {
-    const data = { user_id: req.body.user_id };
+    const data = { user_id: res.locals.userId };
 
     const callbackCount = (error, results) => {
       if (error) {

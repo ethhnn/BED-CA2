@@ -162,7 +162,7 @@ module.exports.getTop3Users = (req, res, next) => {
 
     // results: [{user_id, points}, ...]
     const top3 = results.map(r => Number(r.user_id));
-    const uid = Number(req.body.user_id);
+    const uid = Number(res.locals.userId);
 
     // Find user's rank (0,1,2) or not found (-1)
     const rankIndex = top3.indexOf(uid);

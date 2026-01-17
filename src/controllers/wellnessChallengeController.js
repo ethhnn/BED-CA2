@@ -72,7 +72,8 @@ module.exports.deleteChallengeById = (req,res) =>
 
 // Validates body + checks challenge exists + checks ownership
 module.exports.errorChecks = (req,res,next) =>{
-    const { user_id,description,points } = req.body;
+    const user_id = Number(res.locals.userId);  
+    const {description,points } = req.body;
     // Body validation for update
     if (user_id == null || description == null || points==null) {
         return res.status(400).json({ message: "Missing Description, user ID or points." });
@@ -93,7 +94,7 @@ module.exports.errorChecks = (req,res,next) =>{
                 return res.status(404).json({ message: "Challenge Id not found" });
             }
             // Owner check
-            if (results[0].creator_id !== req.body.user_id){
+            if (results[0].creator_id !== res.locals.userId){
                 return res.status(403).json({ message: "Not the Owner of this Challenge" });
             }
                 // Store creator_id for use in the next handler
@@ -106,7 +107,8 @@ module.exports.errorChecks = (req,res,next) =>{
 
 // Update challenge description + points
 module.exports.updateChallengeById = (req,res) =>{
-    const { user_id,description,points } = req.body;
+    const user_id = Number(res.locals.userId);  
+    const {description,points } = req.body;
         const data = {
             challenge_id: req.params.challenge_id,
             user_id,

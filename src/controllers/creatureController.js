@@ -90,7 +90,7 @@ module.exports.createStarterCreature = (req, res) => {
 
 // Check user exists (body user_id)
 module.exports.checkUserExists = (req, res, next) => {
-    const data = { user_id: req.body.user_id };
+    const data = { user_id: res.locals.userId };
 
     const callback = (error, results) => {
         if (error) {
@@ -245,7 +245,7 @@ module.exports.increaseSatisfaction = (req, res, next) => {
 
 // Final response for use item
 module.exports.sendUseItemResult = (req, res) => {
-    const data = { user_id: req.body.user_id };
+    const data = { user_id: res.locals.userId };
 
     const callback = (error, results) => {
         if (error) {
@@ -337,7 +337,7 @@ module.exports.resetEvoProgress = (req, res, next) => {
 
 // Final evolve response
 module.exports.sendEvolveResult = (req, res) => {
-  const data = { user_id: req.body.user_id };
+  const data = { user_id: res.locals.userId };
 
   const callback = (error, results) => {
     if (error) {
@@ -472,7 +472,7 @@ module.exports.createNewStarterCreature = (req, res) => {
 // Ensure user owns target creature
 module.exports.checkUserOwnsCreature = (req, res, next) => {
   const data = {
-    user_id: req.body.user_id,
+    user_id: res.locals.userId,
     creature_id: req.body.creature_id
   };
 
