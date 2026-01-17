@@ -15,7 +15,7 @@ module.exports.checkIfUserExists = (data, callback) =>
 // Retrieve all users
 module.exports.getAllUser = (callback) =>{
     const SQLSTATEMENT = `
-    SELECT * FROM user
+    SELECT user_id, username, email, points, role FROM user
     `;
     pool.query(SQLSTATEMENT, callback);
 }
@@ -24,7 +24,7 @@ module.exports.getAllUser = (callback) =>{
 module.exports.checkUserExists = (data, callback) =>
 { 
     const SQLSTATEMENT = `
-    SELECT * FROM user
+    SELECT user_id, username, email, points, role FROM user
     WHERE user_id = ?;
     `;
     const VALUES = [data.user_id];
@@ -35,7 +35,7 @@ module.exports.checkUserExists = (data, callback) =>
 // Retrieve a single user by ID
 module.exports.getUserById = (data,callback) =>{
     const SQLSTATEMENT = `
-    SELECT * FROM user
+    SELECT user_id, username, email, points, role FROM user
     WHERE user_id = ?
     `;
     const VALUES = [data.user_id]
