@@ -1,0 +1,20 @@
+:root {
+    /* Main Theme */
+    --background-dark: #0d0d0d;  /* Deeper black */
+    --container-bg: #1a1a1a;     /* Slightly lighter for panels */
+    --border-color: #333333;
+    
+    /* Neon Accents */
+    --terminal-green: #00ff41;   /* Classic matrix green - used sparingly */
+    --cyber-blue: #00d4ff;       /* Primary accent */
+    --retro-blue: #7bb9ff;       /* Secondary accent */
+    --text-main: #e0e0e0;
+    --text-muted: #888888;
+    /* Deeper, dark-themed gradient variables */
+    --hero-bg-top: #01010a;    /* Deep space black-blue */
+    --hero-bg-mid: #05053d;    /* Midnight indigo */
+    --hero-bg-bottom: #007791; /* Dark teal accent */
+    
+    --navbar-bg: #111111;      /* Charcoal gray for the bar */
+    --cyber-blue: #00d4ff;
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Creatures - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/color.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand ms-6" href="#">WELLNESS CREATURES</a>
+            
+            <div class="ms-auto d-flex align-items-center">
+                <a href="dex.html" class="btn-pixel btn-blue me-4 text-decoration-none">VIEW DEX</a>
+                
+                <div id="authButtons">
+                    <a href="loginUser.html" id="loginButton" class="btn-pixel">LOGIN</a>
+                    <a href="register.html" id="registerButton" class="btn-pixel btn-blue">REGISTER</a>
+                    <a href="profile.html" id="profileButton" class="btn-pixel d-none">PROFILE</a>
+                    <button id="logoutButton" class="btn-pixel btn-red d-none">LOGOUT</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <header class="hero-landing">
+        <div class="hero-content text-center">
+            <img src="images\WellnessCreatureTitle.png" class="launch-title-img pixelated-img" alt="Wellness Creatures Launch">
+            <div class="scroll-indicator mt-4">
+                <p>SCROLL TO START</p>
+                <div class="pixel-arrow">▼</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="row align-items-start justify-content-between">
+            
+            <div class="col-lg-5 mt-5"> <h1 class="text-cyber mb-4">Live Healthy and Grow Alongside Companions!</h1>
+                <p class="description-text">
+                    Complete wellness challenges to earn points and help your creatures grow. 
+                    Wellness Creatures gamifies your health goals while you compete for the top spot.
+                    Join us today and become the Master Creature Guardian!
+                </p>
+                <ul class="pixel-list mt-4">
+                    <li>✨ Complete Challenges</li>
+                    <li>💰 Earn Points</li>
+                    <li>🐉 Evolve Creatures</li>
+                </ul>
+            </div>
+
+            <div class="col-lg-5"> <div class="leaderboard-card">
+                    <div class="card-header-pixel">LEADERBOARD - TOP 10</div>
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>USER</th>
+                                <th>POINTS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>WELLNESS CREATURES &copy; 2026</p>
+    </footer>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"
+      integrity="sha384-fbbOQedDUMZZ5KreZpsbe1LCZPVmfTnH7ois6mU1QK+m14rQ1l2bGBq41eYeM/fS"
+      crossorigin="anonymous"
+    ></script>
+    <script src="js/getCurrentURL.js"></script>
+    <script src="js/queryCmds.js"></script>
+    <script src="js/userNavbarToggle.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>

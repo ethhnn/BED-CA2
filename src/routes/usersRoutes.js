@@ -43,6 +43,10 @@ router.delete("/me",
 router.get('/',
   userController.getAllUser//200
 );
+router.get("/:user_id",
+  userController.checkUserExistsParam, // Ensures the user exists
+  userController.getUserById      // Returns the data
+);
 
 // =====================
 // USER-SCOPED SUB-ROUTES

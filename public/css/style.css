@@ -1,0 +1,244 @@
+/* Import Pixel Font */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* Update your public/css/style.css */
+html {
+    scroll-behavior: smooth;
+}
+body {
+    background-color: var(--background-dark);
+    color: var(--text-main);
+    font-family: 'Press Start 2P', cursive; /* */
+    font-size: 12px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Ensures footer can stay at bottom */
+    line-height: 1.8;
+}
+
+/* 8-bit Scanline Effect Overlay */
+body::after {
+    content: " ";
+    position: fixed;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    z-index: 999;
+    background-size: 100% 4px, 3px 100%;
+    pointer-events: none;
+}
+
+/* Fixed Navbar - Always at the top of the viewport */
+.navbar {
+    position: fixed !important; /* Forces it to stay at the top */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2000; /* Keeps it above the hero section and scanlines */
+    background-color: var(--navbar-bg) !important;
+    padding: 10px 0;
+}
+/* Main Content Spacing */
+main {
+    flex: 1; /* Pushes footer down */
+    display: flex;
+    align-items: center;
+    padding: 4rem 0;
+}
+
+.description-column {
+    padding-right: 5rem; /* Further apart from leaderboard */
+}
+
+/* 8-bit Buttons */
+.btn-pixel {
+    background-color: var(--background-dark);
+    border: 4px solid var(--text-main);
+    color: var(--text-main);
+    padding: 10px 15px;
+    text-decoration: none;
+    box-shadow: 4px 4px 0px var(--border-color);
+    display: inline-block;
+    font-size: 10px;
+}
+
+.btn-pixel:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--border-color);
+    border-color: var(--cyber-blue);
+    color: var(--cyber-blue);
+}
+
+/* Force the card and table to stay dark */
+.leaderboard-card {
+    border: 4px solid var(--retro-blue);
+    background-color: var(--container-bg) !important; /* Ensure this isn't overridden */
+    padding: 0;
+    overflow: hidden;
+}
+
+
+.leaderboard-row {
+    background-color: var(--container-bg); /* Match the card background */
+}
+
+/* Ensure the alternate scanline effect doesn't make it look solid white */
+.leaderboard-row td {
+    background-color: transparent;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.table {
+    background-color: transparent !important;
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-main);
+}
+
+.table th {
+    background-color: var(--retro-blue);
+    color: var(--background-dark);
+    padding: 1rem;
+    text-transform: uppercase;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Update your logo text to white */
+.navbar-brand {
+    font-family: 'Press Start 2P', cursive;
+    color: #ffffff !important; /* Forces the logo text to be white */
+    text-shadow: 2px 2px 0px #000000; /* Optional: adds a black shadow for readability */
+    font-size: 1.2rem;
+}
+
+.pts-glow {
+    color: var(--cyber-blue) !important;
+    font-weight: bold;
+    /* Adding a subtle text-shadow helps pop against scanlines */
+    text-shadow: 2px 2px 0px #000; 
+    opacity: 1 !important;
+}
+
+.leaderboard-row .rank-col {
+    color: #ffffff;
+}
+
+/* Rank 1: Gold */
+.leaderboard-row:nth-child(1) .rank-col {
+    color: #ffcc00; /* Gold */
+    text-shadow: 0 0 5px #ffcc00;
+}
+
+/* Rank 2: Silver */
+.leaderboard-row:nth-child(2) .rank-col {
+    color: #c0c0c0; /* Silver */
+}
+
+/* Rank 3: Bronze */
+.leaderboard-row:nth-child(3) .rank-col {
+    color: #cd7f32; /* Bronze */
+}
+/* Update the hero-landing container */
+.hero-landing {
+    height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, 
+                var(--hero-bg-bottom) 0%, 
+                var(--hero-bg-mid) 50%, 
+                var(--background-dark) 100%);
+    display: flex;
+    justify-content: center;
+    /* CHANGE THIS from center to flex-start to move content to the top */
+    align-items: flex-start; 
+    position: relative;
+    overflow: hidden;
+}
+
+/* Update the image itself */
+.launch-title-img {
+    /* Set width to make it bigger as requested */
+    max-width: 85%; 
+    height: auto;
+    image-rendering: pixelated; 
+    filter: drop-shadow(0 0 15px var(--cyber-blue));
+    /* ADD a negative margin to pull it up even further if needed */
+    margin-top: 300px; 
+}
+
+/* Ensure container centers the scaled image */
+.hero-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Centered Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 47%; /* Center horizontally */
+    transform: translateX(-50%); /* Offset by half width to stay perfectly centered */
+    font-family: 'Press Start 2P', cursive;
+    color: var(--text-white);
+    font-size: 8px;
+    text-align: center;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+    40% {transform: translateY(-10px);}
+    60% {transform: translateY(-5px);}
+}
+/* Sticky Navbar Configuration */
+.navbar.sticky-top {
+    z-index: 1020;
+    background-color: var(--navbar-bg) !important;
+    border-bottom: 4px solid var(--cyber-blue);
+}
+
+/* High-Visibility Points */
+.pts-glow {
+    color: var(--cyber-blue) !important;
+    font-weight: bold;
+    text-shadow: 2px 2px 0px #000;
+    opacity: 1 !important; /* Fix for visibility issues against scanlines */
+}
+/* Styling the clickable player link */
+.player-link {
+    transition: color 0.2s;
+}
+
+.player-link:hover {
+    color: var(--cyber-blue);
+    text-shadow: 0 0 5px var(--cyber-blue);
+}
+
+.profile-card {
+    width: fit-content; 
+    min-width: 450px; 
+    max-width: 90%;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Ensure the stats grid remains centered without the box */
+.stats-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent; /* Ensure no background */
+}
+/* Footer Fix */
+footer {
+    background-color: var(--background-dark);
+    border-top: 4px solid var(--border-color);
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--text-muted);
+}

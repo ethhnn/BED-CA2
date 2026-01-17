@@ -112,6 +112,24 @@ module.exports.updateUserById = (req, res) =>
 
     userModel.updateUserById(data, callback);
 }
+module.exports.checkUserExistsParam = (req, res, next) =>{
+  const data = { user_id: req.params.user_id };
+
+  const callback = (error, results) => {
+    if (error) {
+      console.error("Error checkUserExistsBody:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User Does Not Exist." });
+    }
+
+    req.user = results[0];
+    next();
+  };
+
+  userModel.checkUserExists(data, callback);
+}
 // Middleware: ensure user exists using body user_id
 // Also stores user row into req.user
 module.exports.checkUserExistsBody = (req, res, next) =>
