@@ -159,11 +159,16 @@ module.exports.updateUserRoleById = (data, callback) => {
 };
 
 module.exports.deleteUserById = (data, callback) => {
-  const SQL = `
-    DELETE FROM User
-    WHERE user_id = ?
+  const SQLSTATEMENT = `
+    DELETE FROM UserInventory WHERE user_id = ?;
+    DELETE FROM UserCreature WHERE user_id = ?;
+    DELETE FROM UserCompletion WHERE user_id = ?;
+    DELETE FROM User WHERE user_id = ?;
   `;
-  pool.query(SQL, [data.user_id], callback);
-};
+  
+  // Pass the user_id four times to match the four '?' placeholders
+  const VALUES = [data.user_id, data.user_id, data.user_id, data.user_id];
 
+  pool.query(SQLSTATEMENT, VALUES, callback);
+};
 
