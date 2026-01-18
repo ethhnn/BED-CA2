@@ -165,8 +165,14 @@ main {
     height: auto;
     image-rendering: pixelated; 
     filter: drop-shadow(0 0 15px var(--cyber-blue));
+    animation: float 4s ease-in-out infinite;
     /* ADD a negative margin to pull it up even further if needed */
     margin-top: 300px; 
+}
+/* Hover Effect: Intense glow and slight lift */
+.launch-title-img:hover {
+    filter: drop-shadow(0 0 25px var(--cyber-blue)) brightness(1.2);
+    transform: translateY(-10px) scale(1.02);
 }
 
 /* Ensure container centers the scaled image */
@@ -175,6 +181,58 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+/* Cloud Container - sits behind the title image */
+.clouds-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1; /* Below title image but above background */
+}
+
+/* Container to hold the clouds behind your title */
+.clouds-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1; 
+}
+
+.cloud {
+    position: absolute;
+    /* You MUST define a width and height for the image to appear inside the div */
+    width: 200px;  /* Adjust based on your cloud.png size */
+    height: 120px; /* Adjust based on your cloud.png size */
+    
+    background-image: url('../images/cloud.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    
+    image-rendering: pixelated; 
+    opacity: 0.7; 
+    
+    /* Ensure z-index is lower than your title but higher than the background */
+    z-index: 2; 
+    animation: drift linear infinite;
+}
+
+/* Individual Cloud Settings */
+.cloud-1 { top: 10%; animation-duration: 25s; transform: scale(1.5); }
+.cloud-2 { top: 30%; animation-duration: 40s; animation-delay: -5s; transform: scale(1); }
+.cloud-3 { top: 55%; animation-duration: 35s; animation-delay: -15s; transform: scale(1.2); }
+
+/* Animation to move them from right to left */
+@keyframes drift {
+    from { left: 110%; } /* Start off-screen right */
+    to { left: -150px; } /* End off-screen left */
 }
 
 /* Centered Scroll Indicator */
@@ -194,6 +252,10 @@ main {
     0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
     40% {transform: translateY(-10px);}
     60% {transform: translateY(-5px);}
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
 }
 /* Sticky Navbar Configuration */
 .navbar.sticky-top {
