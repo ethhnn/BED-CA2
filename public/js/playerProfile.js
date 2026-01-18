@@ -35,20 +35,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 const isActive = Number(creature.is_active) === 1; 
                 const itemClass = isActive ? "unlocked" : "locked";
                 
-                // Convert creature name to lowercase to match your local files (e.g., sproutling.png)
-                const imageName = creature.name.toLowerCase();
-                
+                const imageName = `${creature.name.toLowerCase()}_${creature.stage}`;
+
                 list.innerHTML += `
-                    <div class="creature-card-mini">
-                        <div class="dex-item ${itemClass} p-3">
-                            <img src="images/${creature.name.toLowerCase()}.png" 
-                                class="pixelated-img mb-2"
-                                onerror="this.src='images/logo.png'"> 
-                            <div class="fw-bold">${creature.name.toUpperCase()}</div>
-                            <div class="small text-muted">STAGE ${creature.stage}</div>
-                            ${isActive ? '<div class="mt-2 text-success" style="font-size:8px;">[ ACTIVE ]</div>' : ''}
-                        </div>
-                    </div>`;
+                <div class="creature-card-mini">
+                    <div class="dex-item ${itemClass} p-3">
+                        <img src="images/${imageName}.png" 
+                            class="pixelated-img mb-2"
+                            onerror="this.src='images/logo.png'">
+                        <div class="fw-bold">${creature.name.toUpperCase()}</div>
+                        <div class="small text-muted">STAGE ${creature.stage}</div>
+                        ${isActive ? '<div class="mt-2 text-success" style="font-size:8px;">[ ACTIVE ]</div>' : ''}
+                    </div>
+                </div>`;
             });
         } else if (status === 401) {
             list.innerHTML = '<p class="text-center text-danger">LOGIN REQUIRED TO VIEW COLLECTION</p>';

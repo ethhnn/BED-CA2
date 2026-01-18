@@ -31,14 +31,14 @@ document.addEventListener("DOMContentLoaded", function () {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
             if (status === 200 && creature) {
-                // Convert name to lowercase to match "sproutling.png"
-                const imageName = creature.name.toLowerCase();
+                // Combine name and stage for the filename (e.g., sproutling_1.png)
+                const imageName = `${creature.name.toLowerCase()}_${creature.stage}`;
                 
                 container.innerHTML = `
                     <img src="images/${imageName}.png" 
                         alt="${creature.name}" 
                         class="pixelated-img mb-3 border border-secondary p-2"
-                        onerror="this.src='images/logo.png'"> 
+                        onerror="this.src='images/logo.png'">
                     <h4 class="text-white">${creature.name.toUpperCase()}</h4>
                     <p class="small text-cyber mb-2">STAGE ${creature.stage}</p>
                     <div class="progress bg-dark border border-secondary mb-1" style="height: 10px;">

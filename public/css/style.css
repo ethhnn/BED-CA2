@@ -483,6 +483,74 @@ input:-webkit-autofill:focus {
 #active-creature-container .text-muted {
     color: #aaaaaa !important;
 }
+
+/* Unique container for Dex cards to avoid affecting other images */
+.dex-card-container {
+    background-color: var(--container-bg);
+    border: 4px solid var(--border-color);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    image-rendering: pixelated;
+    height: 100%;
+}
+
+/* Image styling inside the dex card */
+.dex-card-image {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    image-rendering: pixelated;
+}
+
+/* Locked State: Dimmed and Grayscale */
+.dex-card-container.locked {
+    opacity: 0.25;
+    filter: grayscale(100%) brightness(0.6);
+}
+
+/* Unlocked State: High Contrast */
+.dex-card-container.unlocked {
+    opacity: 1;
+    filter: grayscale(0%) brightness(1);
+    border-color: var(--cyber-blue);
+}
+
+/* Hover Effect: Scale up, glow, and brighten */
+.dex-card-container:hover {
+    transform: translateY(-10px) scale(1.05);
+    border-color: #ffffff;
+    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+    cursor: pointer;
+    filter: brightness(1.2);
+}
+
+/* Ensure images inside don't lose quality on hover */
+.dex-card-container:hover .dex-card-image {
+    filter: drop-shadow(0 0 5px var(--cyber-blue));
+}
+/* --- DEX TEXT VISIBILITY FIX --- */
+
+/* Brightens the description under the main "CREATURE DEX" title */
+#dex-description {
+    color: var(--text-main) !important; /* Uses your bright e0e0e0 color */
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000;
+}
+
+/* Brightens the "STAGE 1", "STAGE 2", etc. text inside the cards */
+.dex-card-container .text-muted {
+    color: #cccccc !important; /* Brighter gray than standard muted */
+    opacity: 1 !important;
+    text-shadow: 1px 1px 1px #000;
+}
+
+/* Optional: Make the "[ OWNED ]" text even brighter */
+.text-cyber {
+    color: var(--cyber-blue) !important;
+    text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);

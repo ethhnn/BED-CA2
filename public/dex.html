@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Creatures - Dex</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/color.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="images/logo.png" alt="Logo" class="nav-logo me-2">
+                WELLNESS CREATURES
+            </a>
+            <div class="ms-auto">
+                <a href="userProfile.html" class="btn-pixel me-3">PROFILE</a>
+                <a href="index.html" class="btn-pixel">BACK TO HOME</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-5 mt-5">
+        <div class="row px-5">
+            <div class="col-lg-3 mt-5">
+                <h1 class="text-cyber display-4 mb-3">CREATURE DEX</h1>
+                <p id="dex-description" class="small">COMPLETE CHALLENGES TO UNLOCK MORE COMPANIONS</p>
+            </div>
+
+            <div class="col-lg-9">
+                <div id="dex-grid" class="row g-4">
+                    </div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>WELLNESS CREATURES &copy; 2026</p>
+    </footer>
+
+    <script src="js/getCurrentURL.js"></script>
+    <script src="js/queryCmds.js"></script>
+    <script src="js/dex.js"></script>
+</body>
+</html>
