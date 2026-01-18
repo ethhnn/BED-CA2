@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Creatures - My Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/color.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="images/logo.png" alt="Logo" class="nav-logo me-2">
+                WELLNESS CREATURES
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="admin.html" id="devToolButton" class="btn-pixel btn-blue me-3 d-none">DEV TOOL</a>
+                
+                <a href="index.html" class="btn-pixel me-3">BACK TO HOME</a>
+                <button id="logoutButton" class="btn-pixel btn-red">LOGOUT</button>
+            </div>
+        </div>
+    </nav>
+    <main class="container py-5 mt-5">
+        <div class="row g-5 align-items-start">
+            
+            <div class="col-lg-5">
+                <div class="profile-card p-4 mb-4">
+                    <div class="mb-4">
+                        <h1 id="display-username" class="text-cyber mb-1">...</h1>
+                        <p id="display-points" class="pts-glow h3">0 PTS</p>
+                    </div>
+                    
+                    <hr class="border-secondary mb-4">
+
+                    <div id="warningCard" class="alert alert-danger d-none mb-4" role="alert">
+                        <span id="warningText"></span>
+                    </div>
+
+                    <div class="settings-box">
+                        <p class="small text-muted mb-2">ACCOUNT SETTINGS</p>
+                        <div class="mb-3">
+                            <label class="small text-muted mb-1">CHANGE USERNAME</label>
+                            <input type="text" id="edit-username" class="form-control bg-dark text-white border-secondary pixel-input mb-3">
+                            <button id="update-profile-btn" class="btn-pixel btn-blue w-100">EDIT USERNAME</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-card p-4">
+                    <p class="small text-muted mb-3">ACTIVE COMPANION</p>
+                    <div id="active-creature-container" class="text-center">
+                        <p class="small text-muted">NO ACTIVE CREATURE FOUND</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="leaderboard-card p-0 min-log-height shadow-lg">
+                    <div class="card-header-pixel">COMPLETION LOG</div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>CHALLENGE</th>
+                                    <th>POINTS</th>
+                                    <th class="text-end">DATE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completion-log-body">
+                                <tr><td colspan="3" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>WELLNESS CREATURES &copy; 2026</p>
+    </footer>
+
+    <script src="js/getCurrentURL.js"></script>
+    <script src="js/queryCmds.js"></script>
+    <script src="js/userNavbarToggle.js"></script>
+    <script src="js/userProfile.js"></script>
+</body>
+</html>

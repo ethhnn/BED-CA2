@@ -1,32 +1,32 @@
 const userModel = require("../models/userModel.js");
 
 // Validates username + blocks duplicates
-module.exports.checkIfUserExists = (req, res, next) =>
-{
+module.exports.checkIfUserExists = (req, res, next) => {
     const { username } = req.body;
-    // Body validation
+    const currentUserId = res.locals.userId; // Set by jwtMiddleware.verifyToken
+
     if (username == null) {
         return res.status(400).json({ message: "Missing username." });
     }
-    const data = {username};
+
+    const data = { username };
 
     const callback = (error, results) => {
         if (error) {
             console.error("Error checkIfUserExists:", error);
-            return res.status(500).json({message: "Internal server error"});
+            return res.status(500).json({ message: "Internal server error" });
         } else {
-            // If username already exists
-            if(results.length > 0) 
-            {
-                res.status(409).json({
-                    "message": "User Already Exist."
+            // Check if the username exists and belongs to SOMEONE ELSE
+            if (results.length > 0 && results[0].user_id !== currentUserId) {
+                return res.status(409).json({
+                    message: "User Already Exists."
                 });
-            }
-            else{
+            } else {
+                // Either username doesn't exist, or it's the user's own current name
                 next();
             }
         }
-    }
+    };
 
     userModel.checkIfUserExists(data, callback);
 };

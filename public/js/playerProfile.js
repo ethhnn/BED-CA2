@@ -3,33 +3,35 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = urlParams.get('id'); 
     const token = localStorage.getItem("token");
 
-    if (!userId) {
+    // Strictly check for the ID from the URL (Leaderboard mode)
+    if (!userId || userId === "undefined" || userId === "null") {
         window.location.href = "index.html";
         return;
     }
 
-    // Fetch User Stats (Username, Points, Role)
-    // Now hits the new GET /users/:user_id endpoint
+    // 1. Fetch User Stats (Username, Points, Role)
+    // We pass the token as the 5th argument so the backend authorizes the request
     fetchMethod(`${currentUrl}/users/${userId}`, (status, data) => {
-        if (status === 200 && data && data.length > 0) {
-            const user = data[0]; // Access the first index of the array
-            document.getElementById("player-username").innerText = user.username.toUpperCase();
-            document.getElementById("player-points").innerText = `${user.points} PTS`;
-            document.getElementById("player-role").innerText = user.role.toUpperCase();
+        // Handle both array [user] and object {user} responses
+        const user = Array.isArray(data) ? data[0] : data;
+
+        if (status === 200 && user && (user.username || user.user_id)) {
+            document.getElementById("player-username").innerText = (user.username || "UNKNOWN").toUpperCase();
+            document.getElementById("player-points").innerText = `${user.points || 0} PTS`;
+            document.getElementById("player-role").innerText = (user.role || "USER").toUpperCase();
         } else {
             document.getElementById("player-username").innerText = "PLAYER NOT FOUND";
+            console.error("Player render failed:", data);
         }
-    });
+    }, "GET", null, token); //
 
-    // 2. Fetch Full Collection 
-    // This endpoint requires the token provided in the 5th argument of fetchMethod
+    // 2. Fetch Full Collection
     fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, data) => {
         const list = document.getElementById("creature-list");
-        list.innerHTML = ""; // Clear the "Synchronizing..." message
+        list.innerHTML = ""; // Clear loading message
 
         if (status === 200 && Array.isArray(data) && data.length > 0) {
             data.forEach(creature => {
-                // creature.is_active is returned as 1 or 0 from the model
                 const isActive = Number(creature.is_active) === 1; 
                 const itemClass = isActive ? "unlocked" : "locked";
                 
@@ -48,5 +50,5 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             list.innerHTML = '<p class="text-center text-muted">NO CREATURES FOUND IN THIS COLLECTION.</p>';
         }
-    }, "GET", null, token); 
+    }, "GET", null, token); //
 });

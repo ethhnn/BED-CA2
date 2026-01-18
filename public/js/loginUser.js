@@ -2,22 +2,24 @@ document.addEventListener("DOMContentLoaded", function () {
   const callback = (responseStatus, responseData) => {
     console.log("responseStatus:", responseStatus);
     console.log("responseData:", responseData);
+    
     if (responseStatus == 200) {
-      // Check if login was successful
+      // Check if login was successful and a token was provided
       if (responseData.token) {
-        // Store the token in local storage
+        // Store only the token in local storage
         localStorage.setItem("token", responseData.token);
-        // Redirect or perform further actions for logged-in user
-        window.location.href = "playerProfile.html";
+        
+        // Redirect back to the home page
+        window.location.href = "index.html";
       }
     } else {
+      // Show the warning card and display the error message
       warningCard.classList.remove("d-none");
-      warningText.innerText = responseData.message;
+      warningText.innerText = responseData.message || "LOGIN FAILED";
     }
   };
 
   const loginForm = document.getElementById("loginForm");
-
   const warningCard = document.getElementById("warningCard");
   const warningText = document.getElementById("warningText");
 
@@ -32,7 +34,8 @@ document.addEventListener("DOMContentLoaded", function () {
       username: username,
       password: password,
     };
-    // Perform login request
+    
+    // Perform login request using utility from queryCmds.js
     fetchMethod(currentUrl + "/auth/login", callback, "POST", data);
 
     // Reset the form fields

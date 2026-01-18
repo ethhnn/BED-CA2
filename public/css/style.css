@@ -70,13 +70,14 @@ main {
 }
 
 /* Force the card and table to stay dark */
+/* STABILIZE THE RIGHT COLUMN */
 .leaderboard-card {
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0;
     border: 4px solid var(--retro-blue);
-    background-color: var(--container-bg) !important; /* Ensure this isn't overridden */
-    padding: 0;
-    overflow: hidden;
+    background-color: var(--container-bg) !important;
 }
-
 
 .leaderboard-row {
     background-color: var(--container-bg); /* Match the card background */
@@ -168,6 +169,7 @@ main {
     animation: float 4s ease-in-out infinite;
     /* ADD a negative margin to pull it up even further if needed */
     margin-top: 300px; 
+    z-index:2;
 }
 /* Hover Effect: Intense glow and slight lift */
 .launch-title-img:hover {
@@ -191,21 +193,8 @@ main {
     height: 100%;
     overflow: hidden;
     pointer-events: none;
-    z-index: 1; /* Below title image but above background */
-}
 
-/* Container to hold the clouds behind your title */
-.clouds-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1; 
 }
-
 .cloud {
     position: absolute;
     /* You MUST define a width and height for the image to appear inside the div */
@@ -220,7 +209,7 @@ main {
     opacity: 0.7; 
     
     /* Ensure z-index is lower than your title but higher than the background */
-    z-index: 2; 
+    z-index: 0; 
     animation: drift linear infinite;
 }
 
@@ -282,19 +271,217 @@ main {
 }
 
 .profile-card {
-    width: fit-content; 
-    min-width: 450px; 
-    max-width: 90%;
-    display: block;
-    margin: 0 auto;
+    width: 100% !important; /* Allow Bootstrap to control width */
+    max-width: 100%;
+    margin: 0; /* Remove margin auto */
+    background-color: var(--container-bg);
+    border: 4px solid var(--border-color);
+    image-rendering: pixelated;
 }
-
 /* Ensure the stats grid remains centered without the box */
 .stats-grid {
     display: flex;
     justify-content: center;
     align-items: center;
     background: transparent; /* Ensure no background */
+}
+.alert-danger {
+    background-color: #f8d7da !important;
+    border: 3px solid #f5c2c7 !important;
+    color: #842029 !important;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    padding: 15px;
+    box-shadow: 4px 4px 0px #000;
+    image-rendering: pixelated;
+}
+
+/* Ensure inputs match the retro theme */
+.pixel-input {
+    border: 3px solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 2px 2px 0px #000;
+}
+
+.pixel-input:focus {
+    border-color: var(--cyber-blue) !important;
+    box-shadow: 0 0 5px var(--cyber-blue);
+    background-color: #111 !important;
+}
+
+/* Fix for profile stats centering */
+.profile-card #display-points {
+    text-shadow: 2px 2px 0px #000;
+}
+
+/* Ensure the log table fills its space */
+.leaderboard-card .table-responsive {
+    background-color: var(--container-bg);
+}
+/* Prevents boxes from overlapping or resizing poorly */
+.profile-card, .leaderboard-card {
+    width: 100% !important;
+    min-width: unset !important; /* Removes the fixed 450px causing overflow */
+    box-sizing: border-box;
+}
+
+/* Forces the Log to keep its height even if empty */
+/* PREVENT OVERLAP */
+.min-log-height {
+    min-height: 550px; /* Keep it tall to match the profile side */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ensures text within logs doesn't force the table to grow sideways */
+.table-responsive {
+    width: 100%;
+    overflow-x: hidden;
+    flex-grow: 1;
+}
+
+/* Fix for warning card visibility */
+#warningText {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+}
+/* Ensures the header doesn't wrap awkwardly */
+.card-header-pixel {
+    white-space: nowrap;
+}
+
+/* Fix for vertical alignment of the "No Recent Activity" message */
+#completion-log-body td {
+    vertical-align: middle;
+}
+
+/* Optional: Fix for warning card overlap */
+#warningCard {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+}
+/* ENSURE TEXT WRAPS INSIDE TABLE */
+.table td {
+    word-break: break-word; /* Prevents long text from pushing the column out */
+    font-size: 10px; /* Smaller font for retro log feel */
+}
+
+/* FIX SCANLINE OVERLAY Z-INDEX */
+body::after {
+    z-index: -1; /* Move scanlines behind content if they interfere with clicking */
+}
+/* Fix for long usernames cutting off or pushing the layout */
+#display-username {
+    white-space: nowrap;       /* Keep name on one line */
+    overflow: hidden;          /* Hide the part that doesn't fit */
+    text-overflow: ellipsis;   /* Add '...' if the name is too long */
+    max-width: 100%;           /* Prevent it from expanding the card */
+    display: block;
+}
+
+/* Ensure the leaderboard table doesn't grow sideways */
+.leaderboard-card .table {
+    table-layout: fixed;       /* Force columns to respect set widths */
+    width: 100%;
+}
+
+/* Handle long challenge descriptions in the table */
+#completion-log-body td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;       /* Prevent descriptions from making rows tall */
+}
+
+
+.rank-col {
+    width: 50px !important;
+    text-align: center;
+    padding-right: 0 !important;
+}
+
+/* Align the user name column to the left and remove unnecessary padding */
+.leaderboard-row td:nth-child(2) {
+    text-align: left !important;
+    padding-left: 10px !important;
+}
+
+/* --- COMPLETION LOG READABILITY FIX --- */
+/* Force the challenge description text to be bright and readable */
+#completion-log-body td {
+    color: var(--text-main) !important;
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000; /* Contrast against dark backgrounds */
+}
+
+/* Ensure the date in the log is also visible */
+#completion-log-body .text-light, 
+#completion-log-body .text-muted {
+    color: #bbbbbb !important;
+}
+
+/* Prevent horizontal table growth */
+.leaderboard-card .table {
+    table-layout: fixed;
+    width: 100%;
+}
+input.form-control {
+    color: #ffffff !important; /* Forces text to be pure white for high contrast */
+    background-color: #000000 !important; /* Deep black background */
+    border: 3px solid var(--border-color) !important;
+    font-family: 'Press Start 2P', cursive; /* Keeps the pixel aesthetic */
+    font-size: 10px;
+}
+
+/* Brightens the labels for "USERNAME", "PASSWORD", and "EMAIL" */
+.form-label {
+    color: var(--text-main) !important; /* Brighter than muted gray */
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000;
+}
+
+/* Ensures the text remains white while typing or when focused */
+input.form-control:focus {
+    color: #ffffff !important;
+    border-color: var(--cyber-blue) !important;
+    box-shadow: 0 0 8px var(--cyber-blue);
+    background-color: #111111 !important;
+}
+
+/* Fix for browser autofill turning text dark */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff !important;
+    -webkit-box-shadow: 0 0 0px 1000px #000 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+/* --- PROFILE TEXT BRIGHTNESS FIX --- */
+
+/* Brightens the small labels like "ACCOUNT SETTINGS" and "CHANGE USERNAME" */
+.profile-card .text-muted, 
+.settings-box .text-muted {
+    color: #bbbbbb !important; /* Brighter gray for visibility */
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000; /* Adds contrast against dark background */
+}
+
+/* Brightens the "USERNAME" and "EMAIL" labels specifically */
+.profile-card label.small {
+    color: var(--text-main) !important; /* Uses your bright e0e0e0 color */
+    opacity: 1 !important;
+}
+
+/* Ensures the text inside the input box is pure white while typing */
+#edit-username.pixel-input {
+    color: #ffffff !important;
+    background-color: #000000 !important;
+    font-family: 'Press Start 2P', cursive;
+}
+
+/* Fix for the "NO ACTIVE CREATURE FOUND" text */
+#active-creature-container .text-muted {
+    color: #aaaaaa !important;
 }
 /* Footer Fix */
 footer {
