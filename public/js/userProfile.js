@@ -31,8 +31,14 @@ document.addEventListener("DOMContentLoaded", function () {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
             if (status === 200 && creature) {
+                // Convert name to lowercase to match "sproutling.png"
+                const imageName = creature.name.toLowerCase();
+                
                 container.innerHTML = `
-                    <img src="https://via.placeholder.com/120?text=${creature.name[0]}" class="pixelated-img mb-3 border border-secondary p-2">
+                    <img src="images/${imageName}.png" 
+                        alt="${creature.name}" 
+                        class="pixelated-img mb-3 border border-secondary p-2"
+                        onerror="this.src='images/logo.png'"> 
                     <h4 class="text-white">${creature.name.toUpperCase()}</h4>
                     <p class="small text-cyber mb-2">STAGE ${creature.stage}</p>
                     <div class="progress bg-dark border border-secondary mb-1" style="height: 10px;">
@@ -49,18 +55,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // 3. Load Completion Logs
     const loadCompletionLogs = () => {
         fetchMethod(`${currentUrl}/users/me/completions`, (status, data) => {
-            // Ensure logs are cleared before loading new ones
             const tableBody = document.getElementById("completion-log-body");
             if (status === 200 && Array.isArray(data)) {
                 tableBody.innerHTML = data.map(log => `
                     <tr class="leaderboard-row align-middle">
-                        <td class="small">${log.description.toUpperCase()}</td>
-                        <td class="pts-glow">${log.points} PTS</td>
-                        <td class="text-end text-muted small">${new Date(log.completed_at).toLocaleDateString()}</td>
+                        <td class="small text-white">${log.description.toUpperCase()}</td> <td class="pts-glow">${log.points} PTS</td>
+                        <td class="text-end text-light small">${new Date(log.completed_at).toLocaleDateString()}</td>
                     </tr>
                 `).join('');
             } else {
-                tableBody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">NO RECENT ACTIVITY</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>`;
             }
         }, "GET", null, token);
     };
@@ -69,7 +73,6 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("update-profile-btn").addEventListener("click", () => {
         const newUsername = document.getElementById("edit-username").value.trim();
         
-        // Hide previous warnings
         if (warningCard) warningCard.classList.add("d-none");
 
         if (!newUsername) {
@@ -88,12 +91,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
                 
                 fetchMethod(`${currentUrl}/users/me`, (status, response) => {
-                    // Example modification inside update-profile-btn listener
                     if (status === 200) {
-                        warningCard.classList.add("d-none"); // Hide if successful
+                        warningCard.classList.add("d-none");
                         location.reload(); 
                     } else {
-                        warningCard.classList.remove("d-none"); // Show if error
+                        warningCard.classList.remove("d-none");
                         warningText.innerText = response.message || "UPDATE FAILED";
                     }
                 }, "PUT", updateData, token);

@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById("player-username").innerText = "PLAYER NOT FOUND";
             console.error("Player render failed:", data);
         }
-    }, "GET", null, token); //
+    }, "GET", null, token);
 
     // 2. Fetch Full Collection
     fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, data) => {
@@ -35,10 +35,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 const isActive = Number(creature.is_active) === 1; 
                 const itemClass = isActive ? "unlocked" : "locked";
                 
+                // Convert creature name to lowercase to match your local files (e.g., sproutling.png)
+                const imageName = creature.name.toLowerCase();
+                
                 list.innerHTML += `
                     <div class="creature-card-mini">
                         <div class="dex-item ${itemClass} p-3">
-                            <img src="https://via.placeholder.com/84?text=${creature.name[0]}" class="pixelated-img mb-2">
+                            <img src="images/${creature.name.toLowerCase()}.png" 
+                                class="pixelated-img mb-2"
+                                onerror="this.src='images/logo.png'"> 
                             <div class="fw-bold">${creature.name.toUpperCase()}</div>
                             <div class="small text-muted">STAGE ${creature.stage}</div>
                             ${isActive ? '<div class="mt-2 text-success" style="font-size:8px;">[ ACTIVE ]</div>' : ''}
@@ -50,5 +55,5 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             list.innerHTML = '<p class="text-center text-muted">NO CREATURES FOUND IN THIS COLLECTION.</p>';
         }
-    }, "GET", null, token); //
+    }, "GET", null, token);
 });
