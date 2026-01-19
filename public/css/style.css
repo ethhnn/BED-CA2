@@ -358,8 +358,9 @@ main {
 /* Optional: Fix for warning card overlap */
 #warningCard {
     position: relative;
-    z-index: 10;
+    z-index: 1000;
     width: 100%;
+    display:block;
 }
 /* ENSURE TEXT WRAPS INSIDE TABLE */
 .table td {
@@ -369,7 +370,7 @@ main {
 
 /* FIX SCANLINE OVERLAY Z-INDEX */
 body::after {
-    z-index: -1; /* Move scanlines behind content if they interfere with clicking */
+    z-index: -1 !important; 
 }
 /* Fix for long usernames cutting off or pushing the layout */
 #display-username {
