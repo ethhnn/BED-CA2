@@ -282,23 +282,24 @@ module.exports.checkNotMaxStage = (req, res, next) => {
 
 // Check evolution requirements
 module.exports.checkEvolveRequirementsAND = (req, res, next) => {
-  const { stage, daily_satisfaction, evo_challenge_count } = req.activeCreature;
+  // Ensure we are pulling the correct variables from the refreshed request object
+  const stage = Number(req.activeCreature.stage);
+  const satisfaction = Number(req.activeCreature.daily_satisfaction);
+  const count = Number(req.activeCreature.evo_challenge_count || 0); // Fallback to 0 if null
 
-  let requiredChallenges;
+  let requiredChallenges = 0;
 
   if (stage === 1) {
     requiredChallenges = 10;
   } else if (stage === 2) {
     requiredChallenges = 30;
   } else {
-    return res.status(409).json({
-      message: "Creature already at max evolution stage."
-    });
+    return res.status(409).json({ message: "Max stage reached." });
   }
 
-  if (daily_satisfaction < 100 || evo_challenge_count < requiredChallenges) {
+  if (satisfaction < 100 || count < requiredChallenges) {
     return res.status(409).json({
-      message: `Evolution requires satisfaction 100 and ${requiredChallenges} completed challenges.`
+      message: `Evolution requires satisfaction 100 and ${requiredChallenges} challenges. Current: ${count}`
     });
   }
 

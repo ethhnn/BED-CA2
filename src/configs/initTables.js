@@ -155,6 +155,17 @@ INSERT INTO UserCompletion (challenge_id, user_id, details, completed_at) VALUES
 (1, 11, 'seed', '2025-01-01 08:00:00'),
 (1, 11, 'seed', '2025-01-01 08:00:00'),
 
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+(1, 14, 'seed', '2025-01-01 08:00:00'),
+
 (1, 1, 'seed', '2025-01-02 08:00:00'),
 (2, 2, 'seed', '2025-01-02 09:00:00'),
 (3, 3, 'seed', '2025-01-02 10:00:00');
@@ -208,7 +219,7 @@ VALUES
 (12, 1, 1, 100, 10, CURDATE(), 1),
 
 -- Evolve success user: stage1, sat 100, evo 10 today -> /creature/evolve 200
-(14, 1, 1, 100, 10, CURDATE(), 1);
+(14, 1, 2, 100, 10, CURDATE(), 1);
 
 -- No active creature user: owns creatures but all inactive -> active creature not found 404
 

@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
 
+    // Redirect to login if no token is found
     if (!token) {
         window.location.href = "loginUser.html";
         return;
@@ -16,7 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const user = data.user;
                 document.getElementById("display-username").innerText = user.username.toUpperCase();
                 
-                // Using nullish coalescing to prevent "null PTS" display
+                // Prevent "null PTS" display
                 document.getElementById("display-points").innerText = `${user.points ?? 0} PTS`;
                 document.getElementById("edit-username").value = user.username;
                 
@@ -27,11 +28,12 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // 2. Load Active Creature Progress
-    const loadActiveCreature = (userId) => {
+   const loadActiveCreature = (userId) => {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
+            const evoControls = document.getElementById("evolution-controls");
+            
             if (status === 200 && creature) {
-                // Combine name and stage for the filename (e.g., sproutling_1.png)
                 const imageName = `${creature.name.toLowerCase()}_${creature.stage}`;
                 
                 container.innerHTML = `
@@ -46,8 +48,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                     <p class="small text-muted" style="font-size: 8px;">SATISFACTION: ${creature.daily_satisfaction}/100</p>
                 `;
+
+                // Only show evolution button if the creature is not already at Max Stage (3)
+                if (creature.stage < 3) {
+                    evoControls.classList.remove("d-none");
+                } else {
+                    evoControls.classList.add("d-none");
+                }
             } else {
                 container.innerHTML = `<p class="small text-muted">NO ACTIVE CREATURE FOUND</p>`;
+                evoControls.classList.add("d-none");
             }
         }, "GET", null, token);
     };
@@ -69,8 +79,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 4. Update Username Logic with 8-bit Warning Card
-    document.getElementById("update-profile-btn").addEventListener("click", () => {
+    // 4. Update Username Logic
+    document.getElementById("update-profile-btn").addEventListener("click", function() {
         const newUsername = document.getElementById("edit-username").value.trim();
         
         if (warningCard) warningCard.classList.add("d-none");
@@ -83,14 +93,14 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        fetchMethod(`${currentUrl}/auth/me`, (s, d) => {
+        fetchMethod(`${currentUrl}/auth/me`, function(s, d) {
             if (s === 200 && d.user) {
                 const updateData = { 
                     username: newUsername, 
                     points: d.user.points 
                 };
                 
-                fetchMethod(`${currentUrl}/users/me`, (status, response) => {
+                fetchMethod(`${currentUrl}/users/me`, function(status, response) {
                     if (status === 200) {
                         warningCard.classList.add("d-none");
                         location.reload(); 
@@ -101,6 +111,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 }, "PUT", updateData, token);
             }
         }, "GET", null, token);
+    });
+
+    // 5. Handle Evolution Trigger
+    document.getElementById("evolve-btn").addEventListener("click", function() {
+        const errorText = document.getElementById("evo-error");
+        errorText.classList.add("d-none");
+
+        // Call the evolution endpoint
+        fetchMethod(`${currentUrl}/creature/evolve`, function(status, response) {
+            if (status === 200) {
+                // Success: Reload to show the evolved form and reset stats
+                location.reload(); 
+            } else {
+                // Failure: Show the requirement error (e.g., "satisfaction 100 required")
+                errorText.innerText = (response.message || "EVOLUTION FAILED").toUpperCase();
+                errorText.classList.remove("d-none");
+            }
+        }, "PUT", null, token); // Authentication token is required
     });
 
     loadUserData();

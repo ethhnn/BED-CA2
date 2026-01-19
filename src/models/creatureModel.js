@@ -83,6 +83,7 @@ module.exports.selectActiveCreatureCore = (data, callback) => {
             uc.creature_id,
             uc.stage,
             uc.daily_satisfaction,
+            uc.evo_challenge_count,
             uc.last_reset_date,
             uc.is_active
         FROM UserCreature uc
@@ -198,7 +199,8 @@ module.exports.incrementCreatureStage = (data, callback) => {
 module.exports.resetAfterEvolution = (data, callback) => {
   const SQL = `
     UPDATE UserCreature
-    SET evo_challenge_count = 0
+    SET evo_challenge_count = 0,
+        daily_satisfaction = 0
     WHERE user_id = ?
       AND is_active = 1;
   `;
