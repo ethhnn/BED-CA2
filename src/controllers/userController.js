@@ -333,3 +333,19 @@ module.exports.deleteUserById = (req, res) => {
     return res.status(204).send();
   });
 };
+module.exports.updatePasswordById = (req, res) => {
+    const data = {
+        user_id: res.locals.userId,
+        password_hash: res.locals.hash // Provided by bcryptMiddleware.hashPassword
+    };
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error updatePasswordById:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+        res.status(200).json({ message: "Security key updated successfully." });
+    };
+
+    userModel.updatePasswordById(data, callback);
+};

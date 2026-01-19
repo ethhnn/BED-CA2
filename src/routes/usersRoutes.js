@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const jwtMiddleware = require("../middlewares/jwtMiddleware");
+const bcryptMiddleware = require("../middlewares/bcryptMiddleware");
 const checkAdminMiddleware = require("../middlewares/checkAdminMiddleware");
 const userController = require('../controllers/userController');
 const userCompletionController = require('../controllers/userCompletionController');
@@ -83,7 +84,13 @@ router.delete("/:user_id",
   userController.checkUserExists,
   userController.deleteUserById
 );
-
+router.put("/me/password",
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,
+  bcryptMiddleware.hashPassword, // Hashes the 'password' field in req.body
+  userController.updatePasswordById // New controller method
+);
 router.get("/me",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,

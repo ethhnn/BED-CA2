@@ -9,6 +9,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const warningCard = document.getElementById("warningCard");
     const warningText = document.getElementById("warningText");
+    
+    // Pagination variables
+    let allLogs = []; 
+    let visibleCount = 13; 
 
     // 1. Fetch User Data (Stats & Role)
     const loadUserData = () => {
@@ -49,7 +53,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     <p class="small text-muted" style="font-size: 8px;">SATISFACTION: ${creature.daily_satisfaction}/100</p>
                 `;
 
-                // Only show evolution button if the creature is not already at Max Stage (3)
                 if (creature.stage < 3) {
                     evoControls.classList.remove("d-none");
                 } else {
@@ -62,19 +65,47 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 3. Load Completion Logs
-    const loadCompletionLogs = () => {
-        fetchMethod(`${currentUrl}/users/me/completions`, (status, data) => {
-            const tableBody = document.getElementById("completion-log-body");
-            if (status === 200 && Array.isArray(data)) {
-                tableBody.innerHTML = data.map(log => `
+    // 3. Pagination Rendering Logic
+    const renderLogs = () => {
+        const tableBody = document.getElementById("completion-log-body");
+        const loadMoreBtnContainer = document.getElementById("load-more-container");
+        
+        const logsToShow = allLogs.slice(0, visibleCount);
+
+        if (logsToShow.length > 0) {
+            tableBody.innerHTML = logsToShow.map(log => {
+                const parts = (log.description || "").split(' - ');
+                const title = parts[0] || "UNKNOWN";
+                const descriptionText = parts[1] || "N/A";
+
+                return `
                     <tr class="leaderboard-row align-middle">
-                        <td class="small text-white">${log.description.toUpperCase()}</td> <td class="pts-glow">${log.points} PTS</td>
+                        <td class="small text-white">${title.toUpperCase()}</td>
+                        <td class="small text-muted">${descriptionText.toUpperCase()}</td>
+                        <td class="small text-info">${(log.details || "NONE").toUpperCase()}</td>
+                        <td class="pts-glow">${log.points} PTS</td>
                         <td class="text-end text-light small">${new Date(log.completed_at).toLocaleDateString()}</td>
                     </tr>
-                `).join('');
+                `;
+            }).join('');
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>`;
+        }
+
+        if (loadMoreBtnContainer) {
+            if (visibleCount < allLogs.length) {
+                loadMoreBtnContainer.classList.remove("d-none");
             } else {
-                tableBody.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>`;
+                loadMoreBtnContainer.classList.add("d-none");
+            }
+        }
+    };
+
+    const loadCompletionLogs = () => {
+        fetchMethod(`${currentUrl}/users/me/completions`, (status, data) => {
+            if (status === 200 && Array.isArray(data)) {
+                allLogs = data; 
+                renderLogs();
             }
         }, "GET", null, token);
     };
@@ -118,18 +149,69 @@ document.addEventListener("DOMContentLoaded", function () {
         const errorText = document.getElementById("evo-error");
         errorText.classList.add("d-none");
 
-        // Call the evolution endpoint
         fetchMethod(`${currentUrl}/creature/evolve`, function(status, response) {
             if (status === 200) {
-                // Success: Reload to show the evolved form and reset stats
                 location.reload(); 
             } else {
-                // Failure: Show the requirement error (e.g., "satisfaction 100 required")
                 errorText.innerText = (response.message || "EVOLUTION FAILED").toUpperCase();
                 errorText.classList.remove("d-none");
             }
-        }, "PUT", null, token); // Authentication token is required
+        }, "PUT", null, token);
     });
+
+    // 6. NEW: Update Security Key (Password) Logic
+    const updatePasswordBtn = document.getElementById("update-password-btn");
+    if (updatePasswordBtn) {
+        updatePasswordBtn.addEventListener("click", function() {
+            const password = document.getElementById("edit-password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+
+            if (warningCard) warningCard.classList.add("d-none");
+
+            // Logic matching registerUser.js
+            if (!password || !confirmPassword) {
+                warningCard.classList.remove("d-none");
+                warningText.innerText = "DATA MISSING: FILL ALL TERMINAL FIELDS.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                warningCard.classList.remove("d-none");
+                warningText.innerText = "PASSWORDS DO NOT MATCH!";
+                return;
+            }
+
+            if (password.length < 8) {
+                warningCard.classList.remove("d-none");
+                warningText.innerText = "SECURITY ERROR: PASSWORD TOO SHORT (MIN 8).";
+                return;
+            }
+
+            const data = { password: password };
+
+            // PUT request to the password update endpoint
+            fetchMethod(`${currentUrl}/users/me/password`, function(status, response) {
+                if (status === 200) {
+                    // Security practice: Logout after password change
+                    alert("PASSWORD UPDATED. PLEASE RE-AUTHENTICATE.");
+                    localStorage.removeItem("token");
+                    window.location.href = "loginUser.html";
+                } else {
+                    warningCard.classList.remove("d-none");
+                    warningText.innerText = response.message || "PASSWORD UPDATE FAILED.";
+                }
+            }, "PUT", data, token);
+        });
+    }
+
+    // 7. Handle Load More Button Click
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", function() {
+            visibleCount += 13; 
+            renderLogs();
+        });
+    }
 
     loadUserData();
 });

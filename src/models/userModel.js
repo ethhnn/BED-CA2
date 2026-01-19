@@ -54,6 +54,17 @@ module.exports.updateUserById = (data,callback) =>{
     pool.query(SQLSTATEMENT, VALUES, callback);
 }
 
+module.exports.updatePasswordById = (data, callback) => {
+    const SQLSTATEMENT = `
+    UPDATE user 
+    SET password_hash = ? 
+    WHERE user_id = ?;
+    `;
+    // Access properties from the 'data' object passed by the controller
+    const VALUES = [data.password_hash, data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};
+
 // Deduct points from a user
 module.exports.deductPoints = (data, callback) => {
   const SQLSTATEMENT = `

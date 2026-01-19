@@ -47,6 +47,17 @@
                             <input type="text" id="edit-username" class="form-control bg-dark text-white border-secondary pixel-input mb-3">
                             <button id="update-profile-btn" class="btn-pixel btn-blue w-100">EDIT USERNAME</button>
                         </div>
+                        <hr class="border-secondary my-4">
+                        <div class="mb-3">
+                            <p class="small text-muted mb-2">SECURITY PROTOCOL</p>
+                            <label class="small text-muted mb-1">NEW PASSWORD</label>
+                            <input type="password" id="edit-password" class="form-control bg-dark text-white border-secondary pixel-input mb-3">
+                            
+                            <label class="small text-muted mb-1">CONFIRM NEW PASSWORD</label>
+                            <input type="password" id="confirm-password" class="form-control bg-dark text-white border-secondary pixel-input mb-3">
+                            
+                            <button id="update-password-btn" class="btn-pixel btn-red w-100">UPDATE SECURITY KEY</button>
+                        </div>
                     </div>
                 </div>
                 <div class="profile-card p-4">
@@ -71,14 +82,19 @@
                             <thead>
                                 <tr>
                                     <th>CHALLENGE</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>DETAILS</th>
                                     <th>POINTS</th>
                                     <th class="text-end">DATE</th>
                                 </tr>
                             </thead>
                             <tbody id="completion-log-body">
-                                <tr><td colspan="3" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-5">NO RECENT ACTIVITY</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <div id="load-more-container" class="text-center p-3 d-none">
+                        <button id="load-more-btn" class="btn-pixel btn-blue w-50">LOAD MORE</button>
                     </div>
                 </div>
             </div>
