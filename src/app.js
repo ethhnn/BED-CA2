@@ -15,7 +15,18 @@ const app = express();
 //////////////////////////////////////////////////////
 app.use(express.json()); // absolutely needed
 app.use(express.urlencoded({ extended: false })); // optional, OK
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        "default-src": ["'self'"],
+        "script-src": ["'self'", "https://cdn.jsdelivr.net"], // Add CDN here
+        "style-src": ["'self'", "https://cdn.jsdelivr.net", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:"],
+      },
+    },
+  })
+);
 app.use(cors());
 
 //////////////////////////////////////////////////////

@@ -28,6 +28,12 @@ document.addEventListener("DOMContentLoaded", function () {
           devToolButton.classList.remove("d-none");
         }
       }
+      else if (status === 401 || status === 403) {
+        // If the token is in localStorage but the server rejects it, 
+        // force the UI to reset to a logged-out state
+        localStorage.removeItem("token");
+        location.reload(); 
+      }
     }, "GET", null, token);
 
   } else {
