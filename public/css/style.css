@@ -551,6 +551,7 @@ input:-webkit-autofill:focus {
     color: var(--cyber-blue) !important;
     text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
 }
+
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);
