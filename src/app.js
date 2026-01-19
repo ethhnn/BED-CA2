@@ -20,8 +20,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "default-src": ["'self'"],
-        "script-src": ["'self'", "https://cdn.jsdelivr.net"], // Add CDN here
-        "style-src": ["'self'", "https://cdn.jsdelivr.net", "'unsafe-inline'"],
+        "script-src": ["'self'", "https://cdn.jsdelivr.net"],
+        "style-src": ["'self'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "'unsafe-inline'"],
+        "font-src": ["'self'", "https://fonts.gstatic.com"],
+        // ADDED THE CDN HERE to allow .map files and external connections
+        "connect-src": ["'self'", "http://localhost:3000", "https://cdn.jsdelivr.net"],
         "img-src": ["'self'", "data:"],
       },
     },
