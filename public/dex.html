@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="css/color.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="dex-page">
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a class="navbar-brand" href="index.html">
@@ -24,18 +24,26 @@
     </nav>
 
     <main class="container-fluid py-5 mt-5">
-        <div class="row px-3 px-md-5 g-4">
-            <div class="col-12 col-lg-3 mt-lg-5 text-center text-lg-start">
-                <h1 class="text-cyber display-4 mb-3">CREATURE DEX</h1>
-                <p id="dex-description" class="small">COMPLETE CHALLENGES TO UNLOCK MORE COMPANIONS</p>
+        <div class="px-5">
+
+            <!-- TITLE AT TOP -->
+            <div class="mb-5">
+                <h1 class="dex-title text-cyber mb-3">CREATURE DEX</h1>
+                <p id="dex-description" class="small">
+                    COMPLETE CHALLENGES TO UNLOCK MORE COMPANIONS
+                </p>
             </div>
 
-            <div class="col-12 col-lg-9">
-                <div id="dex-grid" class="row g-3 g-md-4">
-                    </div>
+            <!-- GRID BELOW -->
+            <div class="row">
+                <div class="col-12">
+                    <div id="dex-grid" class="row g-4 m-0"></div>
+                </div>
             </div>
+
         </div>
     </main>
+
     <footer>
         <p>WELLNESS CREATURES &copy; 2026</p>
     </footer>

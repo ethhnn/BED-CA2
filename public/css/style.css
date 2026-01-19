@@ -532,11 +532,12 @@ input:-webkit-autofill:focus {
 }
 /* --- DEX TEXT VISIBILITY FIX --- */
 
-/* Brightens the description under the main "CREATURE DEX" title */
+/* Brightens the sub-description for better legibility */
 #dex-description {
-    color: var(--text-main) !important; /* Uses your bright e0e0e0 color */
+    color: var(--text-main) !important;
     opacity: 1 !important;
-    text-shadow: 1px 1px 0px #000;
+    max-width: 800px;
+    margin: 0 auto;
 }
 
 /* Brightens the "STAGE 1", "STAGE 2", etc. text inside the cards */
@@ -550,6 +551,29 @@ input:-webkit-autofill:focus {
 .text-cyber {
     color: var(--cyber-blue) !important;
     text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
+}
+/* ===== DEX: responsive layout fix ===== */
+.dex-page main {
+  display: block;              /* cancel global flex */
+  align-items: initial;
+  padding: 6.5rem 0 3rem;      /* space for fixed navbar */
+}
+
+.dex-page .dex-title{
+  font-size: clamp(22px, 6vw, 72px);
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+
+
+/* When screen is not wide enough for 2 columns, stack them sooner */
+@media (max-width: 992px){ /* Bootstrap lg breakpoint */
+  .dex-page .dex-title{
+    white-space: normal;        /* allow wrap ONLY when stacked */
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Footer Fix */
