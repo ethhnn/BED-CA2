@@ -106,7 +106,7 @@ CREATE TABLE UserInventory (
 -- 15 NoActiveCreatureUser   (has creatures but NONE active -> active creature not found 404)
 
 INSERT INTO User (username, email, password_hash, role, points, last_leaderboard_claim) VALUES
-('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 300, NULL),
+('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'admin', 300, NULL),
 ('TopTwo', 'toptwo@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 250, CURDATE()),
 ('TopThree', 'topthree@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 200, NULL),
 ('MidUser', 'miduser@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 150, NULL),

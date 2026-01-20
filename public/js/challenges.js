@@ -18,26 +18,23 @@ document.addEventListener("DOMContentLoaded", function () {
     // Helper to load the available challenges from the server
     const loadChallenges = () => {
         fetchMethod(`${currentUrl}/challenges`, (status, data) => {
-            if (status === 200) {
-                // Using col-lg-4 creates a 3-column layout on large screens
+            if (status === 200 && Array.isArray(data)) {
                 listContainer.innerHTML = data.map(challenge => `
                     <div class="col-md-6 col-lg-4">
                         <div class="profile-card h-100 p-4 d-flex flex-column">
                             <div class="mb-auto">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h4 class="text-cyber mb-0" style="font-size: 14px;">${challenge.description.toUpperCase()}</h4>
-                                    <span class="text-muted" style="font-size: 8px;">BY: ${challenge.creator_name.toUpperCase()}</span>
+                                    <h4 class="text-cyber mb-0">${challenge.description.toUpperCase()}</h4>
+                                    <span class="text-muted" style="font-size: 8px;">BY: ${(challenge.creator_name || "SYSTEM").toUpperCase()}</span>
                                 </div>
                                 <p class="pts-glow mb-4">${challenge.points} PTS</p>
                             </div>
-                            
                             <div class="mb-3">
                                 <label class="small text-muted mb-1" style="font-size: 8px;">COMPLETION DETAILS</label>
                                 <input type="text" id="details-${challenge.challenge_id}" 
                                     class="form-control bg-dark text-white border-secondary pixel-input" 
                                     placeholder="HOW DID YOU DO IT?">
                             </div>
-
                             <button class="btn-pixel btn-blue w-100 mt-auto" onclick="completeChallenge(${challenge.challenge_id})">
                                 COMPLETE CHALLENGE
                             </button>
@@ -45,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `).join('');
             }
-        });
+        }, "GET", null, token); // Ensure token is passed for the list too
     };
 
     // Global function for the "Complete Challenge" buttons

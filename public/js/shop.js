@@ -29,14 +29,22 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     window.buyItem = (id) => {
+        const token = localStorage.getItem("token"); // Retrieve token for authorization
+        const data = { 
+            item_id: id, 
+            quantity: 1 
+        };
+
         fetchMethod(`${currentUrl}/shop/buy`, (status, response) => {
             if (status === 200) {
-                alert("TRANSACTION SUCCESSFUL!");
-                loadShopData(); // Refresh wallet and UI
+                alert("PURCHASE SUCCESSFUL!");
+                // Refresh wallet and list to show new balance/quantities
+                loadShopData(); 
             } else {
-                alert("TRANSACTION FAILED: " + (response.message || "INSUFFICIENT DATA").toUpperCase());
+                // Display exact server error (e.g., "Insufficient points")
+                alert("TRANSACTION FAILED: " + (response.message || "ERROR").toUpperCase());
             }
-        }, "POST", { item_id: id, quantity: 1 }, token);
+        }, "POST", data, token);
     };
 
     loadShopData();
