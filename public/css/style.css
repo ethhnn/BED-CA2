@@ -87,6 +87,8 @@ main {
 .leaderboard-row td {
     background-color: transparent;
     border-bottom: 2px solid var(--border-color);
+    font-size: 10px;
+    padding: 1rem 0.5rem;
 }
 
 .table {
@@ -381,12 +383,6 @@ body::after {
     display: block;
 }
 
-/* Ensure the leaderboard table doesn't grow sideways */
-.leaderboard-card .table {
-    table-layout: fixed;       /* Force columns to respect set widths */
-    width: 100%;
-}
-
 /* Handle long challenge descriptions in the table */
 #completion-log-body td {
     overflow: hidden;
@@ -576,6 +572,38 @@ input:-webkit-autofill:focus {
     overflow-wrap: anywhere;
   }
 }
+/* Brighten the labels "TOTAL POINTS" and "ACCESS LEVEL" */
+.stats-grid .text-muted {
+    color: #ffffff !important; /* Force pure white */
+    opacity: 1 !important;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    font-size: 10px;
+}
+.creature-card-mini .text-muted {
+    color: #00ff41 !important; /* Matrix Green for Stage info */
+    opacity: 1 !important;
+    text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+}
+/* Define specific column widths */
+.indexleaderboard th:nth-child(1), 
+.indexleaderboard td:nth-child(1) { 
+    width: 60px; 
+    text-align: center;
+} /* Rank */
+
+.indexleaderboard th:nth-child(2), 
+.indexleaderboard td:nth-child(2) { 
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Adds '...' if username is still too long */
+    white-space: nowrap;
+} /* Username */
+
+.indexleaderboard th:nth-child(3), 
+.indexleaderboard td:nth-child(3) { 
+    width: 120px; 
+    text-align: right;
+} /* Points */
 
 /* Footer Fix */
 footer {
