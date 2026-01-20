@@ -11,13 +11,19 @@ module.exports.createNewChallenge = (data, callback) => {
 };
 
 // Retrieve all wellness challenges
-module.exports.getAllChallenges = (callback) =>{
+module.exports.getAllChallenges = (callback) => {
     const SQLSTATEMENT = `
-    SELECT * FROM wellnesschallenge
+    SELECT 
+        wc.challenge_id, 
+        wc.description, 
+        wc.points, 
+        wc.creator_id, 
+        u.username AS creator_name
+    FROM WellnessChallenge wc
+    INNER JOIN User u ON wc.creator_id = u.user_id;
     `;
     pool.query(SQLSTATEMENT, callback);
 }
-
 // Delete a challenge by its ID
 module.exports.deleteChallengeById = (data, callback) =>
 {

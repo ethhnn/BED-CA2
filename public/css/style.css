@@ -604,7 +604,19 @@ input:-webkit-autofill:focus {
     width: 120px; 
     text-align: right;
 } /* Points */
+/* Override global main centering for the challenges page */
+body:not(.dex-page) main.container.py-5.mt-5 {
+    display: block !important; /* Changes flex to block to stop vertical centering */
+    align-items: flex-start !important;
+    padding-top: 8rem !important; /* Adds space so it doesn't hide behind the fixed navbar */
+}
 
+/* Ensure the title row takes full width and stays at the peak */
+.challenges-header {
+    width: 100%;
+    margin-top: 0 !important;
+    padding-bottom: 2rem;
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);

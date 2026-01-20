@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Creatures - Challenges</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/color.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="images/logo.png" alt="Logo" class="nav-logo me-2"> WELLNESS CREATURES
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="userProfile.html" class="btn-pixel me-3">PROFILE</a>
+                <a href="index.html" class="btn-pixel">BACK TO HOME</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5 mt-5">
+        <div class="challenges-header text-center">
+            <h1 class="text-cyber mb-3">ACTIVE CHALLENGES</h1>
+            <div class="d-flex justify-content-center align-items-center gap-3">
+                <p class="text-white small mb-0">CURRENT BALANCE:</p>
+                <p id="user-wallet" class="pts-glow h4 mb-0">0 PTS</p>
+            </div>
+            <p class="text-muted small mt-2">COMPLETE TASKS TO EARN POINTS AND EVOLVE YOUR COMPANION</p>
+            <hr class="border-secondary mt-4 w-50 mx-auto">
+        </div>
+
+        <div id="challenge-list" class="row g-4 mt-2">
+            </div>
+    </main>
+
+    <footer><p>WELLNESS CREATURES &copy; 2026</p></footer>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"
+      integrity="sha384-fbbOQedDUMZZ5KreZpsbe1LCZPVmfTnH7ois6mU1QK+m14rQ1l2bGBq41eYeM/fS"
+      crossorigin="anonymous"
+    ></script>
+    <script src="js/getCurrentURL.js"></script>
+    <script src="js/queryCmds.js"></script>
+    <script src="js/challenges.js"></script>
+</body>
+</html>
