@@ -239,9 +239,18 @@ VALUES
 (12, 1, 1, 100, 10, CURDATE(), 1),
 
 -- Evolve success user: stage1, sat 100, evo 10 today -> /creature/evolve 200
-(14, 1, 1, 100, 10, CURDATE(), 1);
+(14, 1, 1, 100, 10, CURDATE(), 1),
 
 -- No active creature user: owns creatures but all inactive -> active creature not found 404
+
+-- ==========================
+-- ADMIN: OWNS ALL CREATURES
+-- ==========================
+(16, 1, 3, 0, 0, CURDATE(), 0),
+(16, 2, 3, 0, 0, CURDATE(), 0),
+(16, 3, 3, 0, 0, CURDATE(), 0),
+(16, 4, 3, 0, 0, CURDATE(), 0),
+(16, 5, 3, 0, 0, CURDATE(), 0);
 
 -- =================
 -- SEED SHOP ITEMS
