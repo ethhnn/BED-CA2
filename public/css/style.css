@@ -617,6 +617,34 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     margin-top: 0 !important;
     padding-bottom: 2rem;
 }
+/* Specific override for pages that should start from the top */
+.top-aligned-main {
+    display: block !important; /* Cancel the flex centering */
+    padding-top: 10rem !important; /* Space for the fixed navbar (2000 z-index) */
+    align-items: flex-start !important;
+}
+
+/* Ensure the title section is clean and spaced */
+.challenges-header {
+    width: 100%;
+    margin-bottom: 3rem;
+}
+
+/* Refined Pixel Input for better readability */
+.pixel-input {
+    background-color: #000 !important;
+    border: 2px solid var(--border-color) !important;
+    color: #fff !important;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 8px;
+    padding: 12px;
+}
+.challenges-header p.text-muted {
+    color: var(--text-main) !important; /* Forces the brighter e0e0e0 color */
+    opacity: 1 !important;              /* Removes transparency */
+    text-shadow: 1px 1px 0px #000;      /* Adds contrast for pixel font legibility */
+    letter-spacing: 1px;
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);
