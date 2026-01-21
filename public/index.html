@@ -20,10 +20,14 @@
             <div class="ms-auto d-flex align-items-center">
                 <a href="dex.html" class="btn-pixel btn-blue me-4 text-decoration-none">VIEW DEX</a>
                 
-                <div id="authButtons">
-                    <a href="loginUser.html" id="loginButton" class="btn-pixel">LOGIN</a>
-                    <a href="register.html" id="registerButton" class="btn-pixel btn-blue">REGISTER</a>
-                    <a href="userProfile.html" id="profileButton" class="btn-pixel d-none">PROFILE</a>
+                <div id="authButtons" class="d-flex align-items-center">
+                    <a href="loginUser.html" id="loginButton" class="btn-pixel me-3">LOGIN</a>
+                    <a href="register.html" id="registerButton" class="btn-pixel btn-blue me-3">REGISTER</a>
+                    
+                    <a href="inventory.html" id="inventoryButton" class="btn-pixel d-none me-3">INVENTORY</a>
+
+                    <a href="userProfile.html" id="profileButton" class="btn-pixel d-none me-3">PROFILE</a>
+                    
                     <button id="logoutButton" class="btn-pixel btn-red d-none">LOGOUT</button>
                 </div>
             </div>
@@ -31,7 +35,7 @@
     </nav>
     <header class="hero-landing">
         <div class="hero-content text-center">
-            <img src="images\WellnessCreatureTitle.png" class="launch-title-img pixelated-img" alt="Wellness Creatures Launch">
+            <img src="images/WellnessCreatureTitle.png" class="launch-title-img pixelated-img" alt="Wellness Creatures Launch">
             <div class="scroll-indicator mt-4">
                 <p>SCROLL TO START</p>
                 <div class="pixel-arrow">▼</div>
@@ -61,6 +65,7 @@
                 <div class="mt-5 d-flex gap-4">
                     <a href="shop.html" class="btn-pixel btn-blue text-decoration-none">VISIT SHOP</a>
                     <a href="challenges.html" class="btn-pixel text-decoration-none">CHALLENGES</a>
+                    <a href="collection.html" class="btn-pixel btn-blue text-decoration-none">YOUR CREATURES</a>
                 </div>
             </div>
 
@@ -105,6 +110,7 @@
                             <span class="visually-hidden">Next</span>
                         </button>
                     </div>
+                    <p id="modal-error" class="text-danger small mt-3 d-none"></p>
                 </div>
             </div>
         </div>

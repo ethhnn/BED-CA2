@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token"); // Check for auth
 
     // ==========================================
-    // 1. LEADERBOARD LOGIC (Existing)
+    // 1. LEADERBOARD LOGIC
     // ==========================================
     const displayLeaderboard = (status, data) => {
         if (status === 200) {
@@ -17,15 +17,26 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             data.forEach((user, index) => {
+                // Determine icon (Default to 1 if missing)
+                const iconId = user.profile_pic || 1;
+
                 const row = `
             <tr class="leaderboard-row align-middle">
-            <td class="rank-col fw-bold">${index + 1}</td> 
-            <td class="text-uppercase">
-                <a href="playerProfile.html?id=${user.user_id || user.id || user.userId}" class="player-link text-decoration-none">
-                ${user.username}
-                </a>
-            </td>
-            <td class="text-end pts-glow">${user.points} PTS</td>
+                <td class="rank-col fw-bold text-center">${index + 1}</td> 
+                
+                <td class="text-uppercase">
+                    <div class="d-flex align-items-center">
+                        <img src="images/pfp_${iconId}.png" alt="Icon" 
+                             class="rounded-circle border border-secondary me-3" 
+                             style="width: 30px; height: 30px; object-fit: cover; background: #000;">
+                        
+                        <a href="playerProfile.html?id=${user.user_id || user.id || user.userId}" class="player-link text-decoration-none">
+                            ${user.username}
+                        </a>
+                    </div>
+                </td>
+                
+                <td class="text-end pts-glow">${user.points} PTS</td>
             </tr>`;
                 leaderboardBody.innerHTML += row;
             });
@@ -75,7 +86,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     const imgSrc = `images/${creature.name.toLowerCase()}_1.png`;
                     const activeClass = index === 0 ? "active" : ""; // First item must be active
 
-                    // IMPROVED FORMATTING HERE
                     const slideHtml = `
                         <div class="carousel-item ${activeClass}">
                             <div class="d-flex flex-column align-items-center justify-content-center py-4">

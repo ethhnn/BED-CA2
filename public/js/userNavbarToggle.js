@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const profileButton = document.getElementById("profileButton");
   const logoutButton = document.getElementById("logoutButton");
   const devToolButton = document.getElementById("devToolButton"); 
+  const inventoryButton = document.getElementById("inventoryButton"); // NEW: Select Inventory Button
 
   const token = localStorage.getItem("token");
 
@@ -15,6 +16,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (registerButton) registerButton.classList.add("d-none");
     if (profileButton) profileButton.classList.remove("d-none");
     if (logoutButton) logoutButton.classList.remove("d-none");
+
+    // NEW: Show Inventory button ONLY if not currently on the inventory page
+    const isInventoryPage = window.location.pathname.includes("inventory.html");
+    if (inventoryButton && !isInventoryPage) {
+        inventoryButton.classList.remove("d-none");
+    }
 
     // 2. Role & PFP Verification
     fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
@@ -57,6 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (profileButton) profileButton.classList.add("d-none");
     if (logoutButton) logoutButton.classList.add("d-none");
     if (devToolButton) devToolButton.classList.add("d-none");
+    if (inventoryButton) inventoryButton.classList.add("d-none"); // NEW: Hide Inventory
   }
 
   // 3. Logout Handler
