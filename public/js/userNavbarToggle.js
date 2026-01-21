@@ -1,42 +1,42 @@
+// public/js/userNavbarToggle.js
+
 document.addEventListener("DOMContentLoaded", function () {
   const loginButton = document.getElementById("loginButton");
   const registerButton = document.getElementById("registerButton");
   const profileButton = document.getElementById("profileButton");
   const logoutButton = document.getElementById("logoutButton");
-  const devToolButton = document.getElementById("devToolButton"); // Target the Dev Tool button
+  const devToolButton = document.getElementById("devToolButton"); 
 
   const token = localStorage.getItem("token");
 
+  // 1. Initial UI State Setup
   if (token) {
     if (loginButton) loginButton.classList.add("d-none");
     if (registerButton) registerButton.classList.add("d-none");
     if (profileButton) profileButton.classList.remove("d-none");
     if (logoutButton) logoutButton.classList.remove("d-none");
 
-    // Fetch user details to check for admin roles
-    // Ensure this logic is in public/js/userNavbarToggle.js
+    // 2. Role Verification for Protected UI Elements
     fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
       if (status === 200 && data.user) {
-        // Log the role to the console to verify what the server is actually sending
         console.log("Detected User Role:", data.user.role); 
         
         const role = data.user.role;
         
-        // Check for "admin" or "rootadmin" strings exactly
+        // Show Dev Tool button only for admin levels
         if (devToolButton && (role === "admin" || role === "rootadmin")) {
-          console.log("Role verified. Removing d-none from Dev Tool button.");
           devToolButton.classList.remove("d-none");
         }
       }
       else if (status === 401 || status === 403) {
-        // If the token is in localStorage but the server rejects it, 
-        // force the UI to reset to a logged-out state
+        // Handle invalid or expired tokens by forcing a logout
         localStorage.removeItem("token");
         location.reload(); 
       }
     }, "GET", null, token);
 
   } else {
+    // Standard logged-out state
     if (loginButton) loginButton.classList.remove("d-none");
     if (registerButton) registerButton.classList.remove("d-none");
     if (profileButton) profileButton.classList.add("d-none");
@@ -44,8 +44,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (devToolButton) devToolButton.classList.add("d-none");
   }
 
+  // 3. CSP-Compliant Logout Handler
+  // This listener replaces any inline onclick attributes in the HTML files.
   if (logoutButton) {
-    logoutButton.addEventListener("click", function () {
+    logoutButton.addEventListener("click", function (event) {
+      event.preventDefault(); // Prevent standard button behavior
       localStorage.removeItem("token");
       window.location.href = "index.html";
     });

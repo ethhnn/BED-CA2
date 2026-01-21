@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // Helper to load the available challenges from the server
+    // Helper to load available challenges and attach listeners to bypass CSP
     const loadChallenges = () => {
         fetchMethod(`${currentUrl}/challenges`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
@@ -35,25 +35,33 @@ document.addEventListener("DOMContentLoaded", function () {
                                     class="form-control bg-dark text-white border-secondary pixel-input" 
                                     placeholder="HOW DID YOU DO IT?">
                             </div>
-                            <button class="btn-pixel btn-blue w-100 mt-auto" onclick="completeChallenge(${challenge.challenge_id})">
+                            <button class="btn-pixel btn-blue w-100 mt-auto complete-btn" data-id="${challenge.challenge_id}">
                                 COMPLETE CHALLENGE
                             </button>
                         </div>
                     </div>
                 `).join('');
+
+                // NEW: Attach event listeners via JS to bypass CSP
+                document.querySelectorAll('.complete-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        handleChallengeCompletion(id);
+                    });
+                });
             }
-        }, "GET", null, token); // Ensure token is passed for the list too
+        }, "GET", null, token);
     };
 
-    // Global function for the "Complete Challenge" buttons
-    window.completeChallenge = (id) => {
+    // Corrected function for completion logic
+    const handleChallengeCompletion = (id) => {
         const detailsInput = document.getElementById(`details-${id}`);
         const details = detailsInput.value.trim() || "COMPLETED VIA TERMINAL";
 
         fetchMethod(`${currentUrl}/challenges/${id}`, (status, response) => {
             if (status === 201) {
                 alert(`CHALLENGE LOGGED: ${details.toUpperCase()}`);
-                // Instead of location.reload(), just refresh the UI data
+                // Refresh data without full page reload
                 loadUserPoints();
                 loadChallenges(); 
             } else {

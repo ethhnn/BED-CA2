@@ -92,6 +92,7 @@ module.exports.getCompletionsByUserId = (data, callback) => {
     INNER JOIN wellnesschallenge wc
       ON uc.challenge_id = wc.challenge_id
     WHERE uc.user_id = ?
+    GROUP BY uc.completion_id
     ORDER BY uc.completed_at DESC, uc.completion_id DESC;
   `;
   const VALUES = [data.user_id];
