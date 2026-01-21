@@ -16,20 +16,35 @@ document.addEventListener("DOMContentLoaded", function () {
     if (profileButton) profileButton.classList.remove("d-none");
     if (logoutButton) logoutButton.classList.remove("d-none");
 
-    // 2. Role Verification for Protected UI Elements
+    // 2. Role & PFP Verification
     fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
       if (status === 200 && data.user) {
-        console.log("Detected User Role:", data.user.role); 
         
+        // A. Handle Admin Role
         const role = data.user.role;
-        
-        // Show Dev Tool button only for admin levels
         if (devToolButton && (role === "admin" || role === "rootadmin")) {
           devToolButton.classList.remove("d-none");
         }
+
+        // B. Handle Floating Profile Picture (Injects into every page)
+        const iconId = data.user.profile_pic || 1;
+        
+        // Create the image element dynamically
+        const pfp = document.createElement("img");
+        pfp.src = `images/pfp_${iconId}.png`;
+        pfp.alt = "My Profile";
+        pfp.className = "floating-pfp"; // Applies the CSS we added
+        pfp.title = "Go to Profile";
+        
+        // Make it clickable -> Redirects to Profile
+        pfp.onclick = function() {
+            window.location.href = "userProfile.html";
+        };
+
+        // Add to the page body
+        document.body.appendChild(pfp);
       }
       else if (status === 401 || status === 403) {
-        // Handle invalid or expired tokens by forcing a logout
         localStorage.removeItem("token");
         location.reload(); 
       }
@@ -44,11 +59,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (devToolButton) devToolButton.classList.add("d-none");
   }
 
-  // 3. CSP-Compliant Logout Handler
-  // This listener replaces any inline onclick attributes in the HTML files.
+  // 3. Logout Handler
   if (logoutButton) {
     logoutButton.addEventListener("click", function (event) {
-      event.preventDefault(); // Prevent standard button behavior
+      event.preventDefault(); 
       localStorage.removeItem("token");
       window.location.href = "index.html";
     });

@@ -645,6 +645,38 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     text-shadow: 1px 1px 0px #000;      /* Adds contrast for pixel font legibility */
     letter-spacing: 1px;
 }
+/* FLOATING PROFILE PICTURE */
+.floating-pfp {
+    position: fixed;
+    top: 90px; /* Adjust this value if it overlaps your navbar or is too low */
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--border-color);
+    border-radius: 50%;
+    background-color: #000;
+    z-index: 1500; /* High enough to be seen, but below Modals (usually 1050+) */
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    image-rendering: pixelated;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+}
+
+.floating-pfp:hover {
+    transform: scale(1.1);
+    border-color: var(--cyber-blue);
+    box-shadow: 0 0 10px var(--cyber-blue);
+}
+
+/* Hide on mobile if screen is too small */
+@media (max-width: 768px) {
+    .floating-pfp {
+        width: 40px;
+        height: 40px;
+        top: 80px;
+        right: 10px;
+    }
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);
