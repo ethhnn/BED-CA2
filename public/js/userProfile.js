@@ -35,11 +35,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 3. Load Active Creature Progress
+    // 3. Load Active Creature Progress (Updated for Max Stage Logic)
     const loadActiveCreature = (userId) => {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
             const evoControls = document.getElementById("evolution-controls"); 
+            const nextControls = document.getElementById("next-companion-controls");
             
             if (status === 200 && creature) {
                 const imageName = `${creature.name.toLowerCase()}_${creature.stage}`;
@@ -59,26 +60,28 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                 }
 
-                if (evoControls) {
-                    if (creature.stage < 3) {
-                        evoControls.classList.remove("d-none");
-                    } else {
-                        evoControls.classList.add("d-none");
-                    }
+                // SWITCH LOGIC: If Stage < 3, show Evolve. If Stage >= 3, show Next Companion.
+                if (creature.stage < 3) {
+                    if (evoControls) evoControls.classList.remove("d-none");
+                    if (nextControls) nextControls.classList.add("d-none");
+                } else {
+                    if (evoControls) evoControls.classList.add("d-none");
+                    if (nextControls) nextControls.classList.remove("d-none");
                 }
+
             } else {
                 if (container) container.innerHTML = `<p class="small text-muted">NO ACTIVE CREATURE FOUND</p>`;
                 if (evoControls) evoControls.classList.add("d-none");
+                if (nextControls) nextControls.classList.add("d-none");
             }
         }, "GET", null, token);
     };
 
-    // 4. Pagination Rendering Logic (FIXED: Added innerHTML clearing)
+    // 4. Pagination Rendering Logic
     const renderLogs = () => {
         const tableBody = document.getElementById("completion-log-body");
         const loadMoreBtnContainer = document.getElementById("load-more-container");
         
-        // CRITICAL FIX: Clear the table body before rendering new logs
         if (tableBody) tableBody.innerHTML = ""; 
 
         const logsToShow = allLogs.slice(0, visibleCount);
@@ -124,7 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 6. Update Username (Bypassing CSP with AddEventListener)
+    // 6. Update Username
     const updateProfileBtn = document.getElementById("update-profile-btn");
     if (updateProfileBtn) {
         updateProfileBtn.addEventListener("click", function() {
@@ -163,7 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 7. Handle Evolution Trigger (Bypassing CSP)
+    // 7. Handle Evolution Trigger
     const evolveBtn = document.getElementById("evolve-btn");
     if (evolveBtn) {
         evolveBtn.addEventListener("click", function() {
@@ -183,7 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 8. Update Security Key (Password) Logic (Bypassing CSP)
+    // 8. Update Security Key (Password)
     const updatePasswordBtn = document.getElementById("update-password-btn");
     if (updatePasswordBtn) {
         updatePasswordBtn.addEventListener("click", function() {
@@ -233,7 +236,89 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 9. Pagination (Load More)
+    // 9. Handle "Choose Next Companion" Logic (Modal + API)
+    const nextCompanionBtn = document.getElementById("next-companion-btn");
+    if (nextCompanionBtn) {
+        nextCompanionBtn.addEventListener("click", function() {
+            // Fetch all creatures to populate modal
+            fetchMethod(`${currentUrl}/creature`, (status, creatures) => {
+                if (status === 200) {
+                    const carouselInner = document.getElementById("starter-carousel-inner");
+                    const modalError = document.getElementById("modal-error");
+                    if (modalError) modalError.classList.add("d-none");
+                    
+                    if (carouselInner) {
+                        carouselInner.innerHTML = "";
+                        creatures.forEach((creature, index) => {
+                            const imgSrc = `images/${creature.name.toLowerCase()}_1.png`;
+                            const activeClass = index === 0 ? "active" : "";
+                            
+                            const slideHtml = `
+                                <div class="carousel-item ${activeClass}">
+                                    <div class="d-flex flex-column align-items-center justify-content-center py-4">
+                                        <img src="${imgSrc}" class="pixelated-img mb-3" 
+                                             style="height: 120px; width: auto; filter: drop-shadow(0 0 10px var(--cyber-blue));" 
+                                             alt="${creature.name}" onerror="this.src='images/logo.png'">
+                                        <h2 class="text-white mb-1" style="font-size: 24px;">${creature.name.toUpperCase()}</h2>
+                                        <div class="px-5 mb-4" style="max-width: 100%;">
+                                            <p class="small mb-0" style="color: var(--retro-blue); font-size: 9px; line-height: 1.6;">
+                                                ${(creature.description || "").toUpperCase()}
+                                            </p>
+                                        </div>
+                                        <div class="mb-4 p-2 w-75 mx-auto" style="background: #000; border: 2px solid #333;">
+                                            <p class="text-muted mb-1" style="font-size: 7px;">SPECIAL ABILITY</p>
+                                            <p class="mb-0" style="color: var(--terminal-green); font-size: 10px;">
+                                                ${(creature.benefit_type || "NONE").replace(/_/g, " ")}
+                                            </p>
+                                        </div>
+                                        <button class="btn-pixel btn-blue w-50 choose-next-btn" data-id="${creature.creature_id}">
+                                            CHOOSE
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                            carouselInner.innerHTML += slideHtml;
+                        });
+
+                        // Show Modal
+                        const starterModalEl = document.getElementById('starterModal');
+                        if (starterModalEl) {
+                            const starterModal = new bootstrap.Modal(starterModalEl);
+                            starterModal.show();
+                        }
+
+                        // Attach listeners to new buttons inside modal
+                        document.querySelectorAll(".choose-next-btn").forEach(btn => {
+                            btn.addEventListener("click", function() {
+                                const creatureId = this.getAttribute("data-id");
+                                confirmNextCompanion(creatureId);
+                            });
+                        });
+                    }
+                }
+            }, "GET", null, token);
+        });
+    }
+
+    const confirmNextCompanion = (creatureId) => {
+        const data = { creature_id: creatureId };
+        const modalError = document.getElementById("modal-error");
+
+        // Call /creature/new endpoint (used for starting a new companion after max)
+        fetchMethod(`${currentUrl}/creature/new`, (status, response) => {
+            if (status === 201) {
+                alert("NEW COMPANION CHOSEN! GOOD LUCK.");
+                window.location.reload();
+            } else {
+                if (modalError) {
+                    modalError.innerText = (response.message || "FAILED TO CHOOSE NEW COMPANION").toUpperCase();
+                    modalError.classList.remove("d-none");
+                }
+            }
+        }, "POST", data, token);
+    };
+
+    // 10. Pagination (Load More)
     const loadMoreBtn = document.getElementById("load-more-btn");
     if (loadMoreBtn) {
         loadMoreBtn.addEventListener("click", function() {

@@ -69,8 +69,15 @@
                     
                     <div id="evolution-controls" class="text-center mt-3 d-none">
                         <hr class="border-secondary mb-3">
+                        <p class="text-muted small mb-2" style="font-size: 7px;">* PROGRESS RESETS AFTER EACH EVOLUTION</p>
                         <button id="evolve-btn" class="btn-pixel btn-blue w-100">EVOLVE COMPANION</button>
                         <p id="evo-error" class="text-danger small mt-2 d-none" style="font-size: 8px;"></p>
+                    </div>
+
+                    <div id="next-companion-controls" class="text-center mt-3 d-none">
+                        <hr class="border-secondary mb-3">
+                        <p class="text-success small mb-2" style="font-size: 9px;">MAX EVOLUTION REACHED!</p>
+                        <button id="next-companion-btn" class="btn-pixel btn-blue w-100">CHOOSE NEXT COMPANION</button>
                     </div>
                 </div>
             </div>
@@ -105,6 +112,33 @@
     <footer>
         <p>WELLNESS CREATURES &copy; 2026</p>
     </footer>
+
+    <div class="modal fade" id="starterModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-transparent border-0">
+                <div class="profile-card p-4 text-center">
+                    <h1 class="text-cyber mb-2">NEW JOURNEY</h1>
+                    <p class="text-muted small mb-4">SELECT YOUR NEXT COMPANION</p>
+                    
+                    <div id="creatureCarousel" class="carousel slide" data-bs-interval="false">
+                        <div class="carousel-inner" id="starter-carousel-inner">
+                            </div>
+                        
+                        <button class="carousel-control-prev" type="button" data-bs-target="#creatureCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#creatureCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                    <p id="modal-error" class="text-danger small mt-3 d-none"></p>
+                    <button type="button" class="btn-pixel btn-red mt-3 w-50" data-bs-dismiss="modal">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script
       src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
