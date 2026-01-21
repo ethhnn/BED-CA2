@@ -349,3 +349,27 @@ module.exports.updatePasswordById = (req, res) => {
 
     userModel.updatePasswordById(data, callback);
 };
+module.exports.updateProfilePic = (req, res) => {
+    const { profile_pic } = req.body;
+    const userId = res.locals.userId; // From JWT middleware
+
+    // Validate input (Must be 1-5)
+    if (!profile_pic || isNaN(profile_pic) || profile_pic < 1 || profile_pic > 5) {
+        return res.status(400).json({ message: "Invalid profile picture selection." });
+    }
+
+    const data = {
+        user_id: userId,
+        profile_pic: profile_pic
+    };
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error updateProfilePic:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+        res.status(200).json({ message: "Profile picture updated." });
+    };
+
+    userModel.updateProfilePic(data, callback);
+};

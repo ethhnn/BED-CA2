@@ -26,7 +26,8 @@ CREATE TABLE User (
   points INT DEFAULT 0,
   last_leaderboard_claim DATE,
   UNIQUE (username),
-  UNIQUE (email)
+  UNIQUE (email),
+  profile_pic INT DEFAULT 1
 );
 
 CREATE TABLE WellnessChallenge (

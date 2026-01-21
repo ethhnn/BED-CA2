@@ -35,7 +35,8 @@ module.exports.checkUserExists = (data, callback) =>
 // Retrieve a single user by ID
 module.exports.getUserById = (data,callback) =>{
     const SQLSTATEMENT = `
-    SELECT user_id, username, email, points, role FROM user
+    SELECT user_id, username, email, points, role, profile_pic 
+    FROM user
     WHERE user_id = ?
     `;
     const VALUES = [data.user_id]
@@ -181,5 +182,14 @@ module.exports.deleteUserById = (data, callback) => {
   const VALUES = [data.user_id, data.user_id, data.user_id, data.user_id];
 
   pool.query(SQLSTATEMENT, VALUES, callback);
+};
+module.exports.updateProfilePic = (data, callback) => {
+    const SQLSTATEMENT = `
+    UPDATE user 
+    SET profile_pic = ? 
+    WHERE user_id = ?;
+    `;
+    const VALUES = [data.profile_pic, data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
 };
 

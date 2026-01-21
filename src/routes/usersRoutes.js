@@ -91,6 +91,10 @@ router.put("/me/password",
   bcryptMiddleware.hashPassword, // Hashes the 'password' field in req.body
   userController.updatePasswordById // New controller method
 );
+router.put("/me/icon",
+    jwtMiddleware.verifyToken,
+    userController.updateProfilePic
+);
 router.get("/me",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
