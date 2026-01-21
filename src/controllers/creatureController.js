@@ -299,7 +299,7 @@ module.exports.checkEvolveRequirementsAND = (req, res, next) => {
 
   if (satisfaction < 100 || count < requiredChallenges) {
     return res.status(409).json({
-      message: `Evolution requires satisfaction 100 and ${requiredChallenges} challenges. Current: ${count}`
+      message: `EVOLUTION REQUIRES SATISFACTION 100 AND ${requiredChallenges} NEW CHALLENGES (RESETS AFTER EVOLUTION). CURRENT: ${count}`
     });
   }
 
