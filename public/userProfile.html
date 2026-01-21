@@ -29,7 +29,19 @@
             
             <div class="col-lg-5">
                 <div class="profile-card p-4 mb-4">
-                    <div class="mb-4">
+                    
+                    <div class="mb-4 text-center">
+                        <div class="position-relative d-inline-block mb-3">
+                            <img id="profile-pic-display" src="images/pfp_1.png" alt="Profile" 
+                                 class="rounded-circle border border-3 border-secondary" 
+                                 style="width: 100px; height: 100px; object-fit: cover; background: #000;">
+                            
+                            <button id="change-pfp-btn" class="btn btn-sm btn-dark position-absolute bottom-0 end-0 border border-secondary" 
+                                    style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <span style="font-size: 14px; margin-bottom: 2px;">✎</span>
+                            </button>
+                        </div>
+
                         <h1 id="display-username" class="text-cyber mb-1">...</h1>
                         <p id="display-points" class="pts-glow h3">0 PTS</p>
                     </div>
@@ -113,6 +125,23 @@
         <p>WELLNESS CREATURES &copy; 2026</p>
     </footer>
 
+    <div class="modal fade" id="pfpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border border-secondary text-center p-4">
+                <h3 class="text-cyber mb-4">SELECT ICON</h3>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <img src="images/pfp_1.png" class="pfp-option border border-2 border-secondary" data-id="1" style="width: 60px; height: 60px; cursor: pointer;" alt="Icon 1">
+                    <img src="images/pfp_2.png" class="pfp-option border border-2 border-secondary" data-id="2" style="width: 60px; height: 60px; cursor: pointer;" alt="Icon 2">
+                    <img src="images/pfp_3.png" class="pfp-option border border-2 border-secondary" data-id="3" style="width: 60px; height: 60px; cursor: pointer;" alt="Icon 3">
+                    <img src="images/pfp_4.png" class="pfp-option border border-2 border-secondary" data-id="4" style="width: 60px; height: 60px; cursor: pointer;" alt="Icon 4">
+                    <img src="images/pfp_5.png" class="pfp-option border border-2 border-secondary" data-id="5" style="width: 60px; height: 60px; cursor: pointer;" alt="Icon 5">
+                </div>
+                <p id="pfp-error" class="text-danger small mt-3 d-none"></p>
+                <button type="button" class="btn-pixel btn-red mt-3 w-50 mx-auto" data-bs-dismiss="modal">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="starterModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content bg-transparent border-0">
@@ -134,7 +163,7 @@
                         </button>
                     </div>
                     <p id="modal-error" class="text-danger small mt-3 d-none"></p>
-                    <button type="button" class="btn-pixel btn-red mt-3 w-50" data-bs-dismiss="modal">CANCEL</button>
+                    <button type="button" class="btn-pixel btn-red mt-3 w-50 mx-auto" data-bs-dismiss="modal">CANCEL</button>
                 </div>
             </div>
         </div>

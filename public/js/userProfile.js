@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let allLogs = []; 
     let visibleCount = 13; 
 
-    // 2. Fetch User Data (Stats & Role)
+    // 2. Fetch User Data (Stats, Role & Profile Pic)
     const loadUserData = () => {
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
             if (status === 200 && data.user) {
@@ -24,10 +24,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 const displayUser = document.getElementById("display-username");
                 const displayPoints = document.getElementById("display-points");
                 const editUsernameInput = document.getElementById("edit-username");
+                
+                // NEW: Get the profile image element
+                const profilePic = document.getElementById("profile-pic-display");
 
                 if (displayUser) displayUser.innerText = user.username.toUpperCase();
                 if (displayPoints) displayPoints.innerText = `${user.points ?? 0} PTS`;
                 if (editUsernameInput) editUsernameInput.value = user.username;
+                
+                // NEW: Set the profile picture source (default to 1)
+                if (profilePic) {
+                    const iconId = user.profile_pic || 1; 
+                    profilePic.src = `images/pfp_${iconId}.png`;
+                }
                 
                 loadActiveCreature(user.user_id);
                 loadCompletionLogs();
@@ -236,11 +245,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 9. Handle "Choose Next Companion" Logic (Modal + API)
+    // 9. Handle "Choose Next Companion" Logic
     const nextCompanionBtn = document.getElementById("next-companion-btn");
     if (nextCompanionBtn) {
         nextCompanionBtn.addEventListener("click", function() {
-            // Fetch all creatures to populate modal
             fetchMethod(`${currentUrl}/creature`, (status, creatures) => {
                 if (status === 200) {
                     const carouselInner = document.getElementById("starter-carousel-inner");
@@ -280,14 +288,12 @@ document.addEventListener("DOMContentLoaded", function () {
                             carouselInner.innerHTML += slideHtml;
                         });
 
-                        // Show Modal
                         const starterModalEl = document.getElementById('starterModal');
                         if (starterModalEl) {
                             const starterModal = new bootstrap.Modal(starterModalEl);
                             starterModal.show();
                         }
 
-                        // Attach listeners to new buttons inside modal
                         document.querySelectorAll(".choose-next-btn").forEach(btn => {
                             btn.addEventListener("click", function() {
                                 const creatureId = this.getAttribute("data-id");
@@ -304,7 +310,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const data = { creature_id: creatureId };
         const modalError = document.getElementById("modal-error");
 
-        // Call /creature/new endpoint (used for starting a new companion after max)
         fetchMethod(`${currentUrl}/creature/new`, (status, response) => {
             if (status === 201) {
                 alert("NEW COMPANION CHOSEN! GOOD LUCK.");
@@ -326,6 +331,40 @@ document.addEventListener("DOMContentLoaded", function () {
             renderLogs();
         });
     }
+
+    // 11. Handle Profile Picture Selection (NEW Logic)
+    const changePfpBtn = document.getElementById("change-pfp-btn");
+    if (changePfpBtn) {
+        changePfpBtn.addEventListener("click", function() {
+            const pfpModalEl = document.getElementById('pfpModal');
+            if (pfpModalEl) {
+                const pfpModal = new bootstrap.Modal(pfpModalEl);
+                pfpModal.show();
+            }
+        });
+    }
+
+    // Attach click listeners to the images inside the PFP modal
+    document.querySelectorAll(".pfp-option").forEach(img => {
+        img.addEventListener("click", function() {
+            const selectedId = this.getAttribute("data-id");
+            const pfpError = document.getElementById("pfp-error");
+            
+            const data = { profile_pic: selectedId };
+
+            // PUT request to update the icon
+            fetchMethod(`${currentUrl}/users/me/icon`, (status, response) => {
+                if (status === 200) {
+                    location.reload();
+                } else {
+                    if (pfpError) {
+                        pfpError.innerText = (response.message || "FAILED TO UPDATE").toUpperCase();
+                        pfpError.classList.remove("d-none");
+                    }
+                }
+            }, "PUT", data, token);
+        });
+    });
 
     // Initial Load
     loadUserData();
