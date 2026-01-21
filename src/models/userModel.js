@@ -136,7 +136,8 @@ module.exports.selectTopUsers = (data, callback) => {
     SELECT
       user_id,
       username,
-      points
+      points,
+      profile_pic
     FROM User
     ORDER BY points DESC, user_id ASC
     LIMIT ?;
