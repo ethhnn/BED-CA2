@@ -53,7 +53,7 @@ module.exports.selectUserLoginByUsername = (data, callback) =>
 module.exports.selectUserPublicById = (data, callback) =>
 {
   const SQLSTATEMENT = `
-    SELECT user_id, username, email, points,role, last_leaderboard_claim
+    SELECT user_id, username, email, points, role, last_leaderboard_claim, profile_pic
     FROM User
     WHERE user_id = ?;
   `;
