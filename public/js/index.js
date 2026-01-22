@@ -2,7 +2,9 @@
 
 document.addEventListener("DOMContentLoaded", function () {
     const leaderboardBody = document.getElementById("leaderboard-body");
-    const token = localStorage.getItem("token"); // Check for auth
+    const claimBtn = document.getElementById("claimRewardBtn"); // Select the new button
+    const token = localStorage.getItem("token"); 
+    let currentUserId = null; // Store user ID to check rank later
 
     // ==========================================
     // 1. LEADERBOARD LOGIC
@@ -16,9 +18,17 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            let isUserInTop3 = false;
+
             data.forEach((user, index) => {
                 // Determine icon (Default to 1 if missing)
                 const iconId = user.profile_pic || 1;
+                
+                // Check if current user is in top 3
+                // We compare loose equality because API might return strings/numbers
+                if (currentUserId && index < 3 && user.user_id == currentUserId) {
+                    isUserInTop3 = true;
+                }
 
                 const row = `
             <tr class="leaderboard-row align-middle">
@@ -40,32 +50,67 @@ document.addEventListener("DOMContentLoaded", function () {
             </tr>`;
                 leaderboardBody.innerHTML += row;
             });
+
+            // Show claim button if user is in Top 3
+            if (isUserInTop3 && claimBtn) {
+                claimBtn.classList.remove("d-none");
+            }
+
         } else {
             leaderboardBody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">CRITICAL ERROR: FAILED TO LOAD</td></tr>`;
         }
     };
 
-    // Load leaderboard regardless of auth
-    fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
-
-
     // ==========================================
-    // 2. NEW USER STARTER CHECK LOGIC
+    // 2. INITIAL FETCH & AUTH CHECK
     // ==========================================
+    
+    // Logic: Fetch User ID FIRST, then Fetch Leaderboard
+    // This ensures we have the ID ready to check if they are in the top 3
     if (token) {
-        // Step A: Get User ID
         fetchMethod(`${currentUrl}/auth/me`, (status, userData) => {
             if (status === 200 && userData.user) {
-                const userId = userData.user.user_id;
-                checkUserCreatures(userId);
+                currentUserId = userData.user.user_id;
+                
+                // Now check for starter (existing logic)
+                checkUserCreatures(currentUserId);
+                
+                // Now load leaderboard (so we can highlight/check rank)
+                fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
+            } else {
+                // Fallback if token invalid but exists
+                fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
             }
         }, "GET", null, token);
+    } else {
+        // Not logged in? Just show leaderboard
+        fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
     }
 
+    // ==========================================
+    // 3. CLAIM REWARD HANDLER
+    // ==========================================
+    if (claimBtn) {
+        claimBtn.addEventListener("click", () => {
+            // Endpoint: PUT /users/claim
+            fetchMethod(`${currentUrl}/users/claim`, (status, response) => {
+                if (status === 200) {
+                    alert(`REWARD CLAIMED! YOU RECEIVED ITEM ID: ${response.item_id}`);
+                    claimBtn.classList.add("d-none"); // Hide button after claim
+                } else if (status === 409) {
+                    alert("ALREADY CLAIMED TODAY! COME BACK TOMORROW.");
+                } else {
+                    alert("ERROR: " + (response.message || "COULD NOT CLAIM"));
+                }
+            }, "PUT", null, token);
+        });
+    }
+
+    // ==========================================
+    // 4. EXISTING STARTER LOGIC
+    // ==========================================
     const checkUserCreatures = (userId) => {
-        // Step B: Check if user owns ANY creatures
         fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, data) => {
-            // If the array is empty (status 200 but length 0), the user is new and needs a starter
             if (status === 200 && Array.isArray(data) && data.length === 0) {
                 initStarterSelection();
             }
@@ -73,7 +118,6 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     const initStarterSelection = () => {
-        // Step C: Fetch all available creatures for the carousel
         fetchMethod(`${currentUrl}/creature`, (status, creatures) => {
             if (status === 200) {
                 const carouselInner = document.getElementById("starter-carousel-inner");
@@ -82,35 +126,29 @@ document.addEventListener("DOMContentLoaded", function () {
                 carouselInner.innerHTML = "";
 
                 creatures.forEach((creature, index) => {
-                    // Use creaturename_1.png convention
                     const imgSrc = `images/${creature.name.toLowerCase()}_1.png`;
-                    const activeClass = index === 0 ? "active" : ""; // First item must be active
+                    const activeClass = index === 0 ? "active" : "";
 
                     const slideHtml = `
                         <div class="carousel-item ${activeClass}">
                             <div class="d-flex flex-column align-items-center justify-content-center py-4">
-                                
                                 <img src="${imgSrc}" class="pixelated-img mb-3" 
                                      style="height: 140px; width: auto; filter: drop-shadow(0 0 10px var(--cyber-blue));" 
                                      alt="${creature.name}" onerror="this.src='images/logo.png'">
-                                
                                 <h2 class="text-white mb-2" style="font-size: 24px; text-shadow: 2px 2px 0 #000;">
                                     ${creature.name.toUpperCase()}
                                 </h2>
-
                                 <div class="px-5 mb-4" style="max-width: 100%;">
                                     <p class="small mb-0" style="color: var(--retro-blue); font-size: 9px; line-height: 1.6;">
                                         ${(creature.description || "").toUpperCase()}
                                     </p>
                                 </div>
-                                
                                 <div class="mb-4 p-2 w-75 mx-auto" style="background: #000; border: 2px solid #333;">
                                     <p class="text-muted mb-1" style="font-size: 7px; letter-spacing: 1px;">SPECIAL ABILITY</p>
                                     <p class="mb-0" style="color: var(--terminal-green); font-size: 10px;">
                                         ${(creature.benefit_type || "NONE").replace(/_/g, " ")}
                                     </p>
                                 </div>
-
                                 <button class="btn-pixel btn-blue w-50 choose-starter-btn" data-id="${creature.creature_id}">
                                     CHOOSE
                                 </button>
@@ -120,14 +158,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     carouselInner.innerHTML += slideHtml;
                 });
 
-                // Initialize and show the Bootstrap Modal
                 const starterModalEl = document.getElementById('starterModal');
                 if (starterModalEl) {
                     const starterModal = new bootstrap.Modal(starterModalEl);
                     starterModal.show();
                 }
 
-                // Attach Event Listeners to the new buttons
                 document.querySelectorAll(".choose-starter-btn").forEach(btn => {
                     btn.addEventListener("click", function () {
                         const creatureId = this.getAttribute("data-id");
@@ -140,12 +176,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const confirmStarter = (creatureId) => {
         const data = { creature_id: creatureId };
-
-        // Step D: Call the Start Endpoint
         fetchMethod(`${currentUrl}/creature/start`, (status, response) => {
             if (status === 201) {
                 alert("COMPANION ACQUIRED! WELCOME TO THE JOURNEY.");
-                window.location.reload(); // Reload to update UI state
+                window.location.reload(); 
             } else {
                 alert("ERROR: " + (response.message || "COULD NOT SELECT STARTER"));
             }
