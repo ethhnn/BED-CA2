@@ -953,6 +953,74 @@ body:not(.dex-page) main.container.py-5.mt-5 {
 .leaderboard-row .d-flex {
     gap: 12px; /* Consistent spacing between PFP and Name */
 }
+/* --- ADMIN CONSOLE STYLES --- */
+
+/* Admin Tables (Pixel Theme) */
+.admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.admin-table th {
+    color: var(--cyber-blue);
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    text-align: left;
+    padding: 10px;
+    border-bottom: 2px solid #333;
+}
+
+.admin-table td {
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 12px;
+    border: 1px solid #333;
+}
+
+/* Tab Navigation (Pixel Theme) */
+.nav-tabs-pixel {
+    border-bottom: 2px solid #333;
+}
+
+.nav-tabs-pixel .nav-link {
+    border: none;
+    color: #555;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    margin-right: 10px;
+    border-radius: 5px 5px 0 0;
+    transition: color 0.2s, background 0.2s;
+}
+
+.nav-tabs-pixel .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-tabs-pixel .nav-link.active {
+    background-color: transparent;
+    color: var(--cyber-blue);
+    border-bottom: 3px solid var(--cyber-blue);
+}
+
+/* Section Toggling */
+.admin-section {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.admin-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);

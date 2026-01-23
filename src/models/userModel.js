@@ -194,3 +194,8 @@ module.exports.updateProfilePic = (data, callback) => {
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+module.exports.deleteInventoryItem = (data, callback) => {
+    const SQLSTATEMENT = `DELETE FROM UserInventory WHERE user_id = ? AND item_id = ?`;
+    const VALUES = [data.user_id, data.item_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};

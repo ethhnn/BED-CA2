@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wellness Creatures - playerProfile</title>
+    <title>Wellness Creatures - Player Profile</title>
     <link rel="icon" type="image/png" href="images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/color.css">
@@ -23,7 +23,8 @@
     </nav>
 
     <main class="container py-5 mt-5 d-flex flex-column align-items-center">
-        <div class="p-4 mb-4 text-center">
+        
+        <div class="profile-card p-4 mb-5 text-center w-100 mx-auto" style="max-width: 800px;">
             <h2 id="player-username" class="text-cyber mb-4">LOADING PLAYER...</h2>
             <div class="stats-grid">
                 <div class="stat-item pe-4 border-end border-secondary">
@@ -37,17 +38,44 @@
             </div>
         </div>
 
-        <div class="p-4 text-center">
-            <h3 class="dex-title mb-5">CREATURE COLLECTION</h3>
-            <div id="creature-list" class="creature-flex-container">
+        <div class="w-100 text-center mb-5 mx-auto">
+            <h3 class="dex-title mb-4">CREATURE COLLECTION</h3>
+            <div id="creature-list" class="d-flex flex-wrap justify-content-center gap-3">
                 <p class="text-muted small">SYNCHRONIZING COLLECTION DATA...</p>
             </div>
         </div>
+
+        <div class="w-100 text-center mt-5 mx-auto" style="max-width: 800px;">
+            <h3 class="dex-title mb-4">RECENT ACTIVITY</h3>
+            
+            <div class="leaderboard-card p-0 text-start">
+                <div class="card-header-pixel">COMPLETION LOG</div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">DATE</th>
+                                <th>CHALLENGE</th>
+                                <th class="text-end" style="width: 20%;">POINTS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="completion-list">
+                            <tr><td colspan="3" class="text-center py-4 text-muted">LOADING HISTORY...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 text-center border-top border-secondary bg-black">
+                    <button id="load-more-btn" class="btn-pixel btn-sm d-none">LOAD MORE</button>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <footer>
         <p>WELLNESS CREATURES &copy; 2026</p>
     </footer>
+
     <script
       src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
       integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"

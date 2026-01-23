@@ -52,14 +52,28 @@ router.get("/:user_id",
 // =====================
 // USER-SCOPED SUB-ROUTES
 // =====================
-
+router.delete("/:user_id/inventory/:item_id", 
+    jwtMiddleware.verifyToken, 
+    checkAdminMiddleware.verifyAdminOrRootAdmin,
+    userController.removeUserItem
+);
 router.get("/me/completions",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
   userController.checkUserExists,//404
   userCompletionController.getCompletionsByUserId//200
 );
-
+router.get("/:user_id/completions",
+  jwtMiddleware.verifyToken,     
+  userController.checkUserExists,  
+  userCompletionController.getCompletionsByUserId 
+);
+router.get("/:user_id/inventory",
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
+  userController.checkUserExists,
+  userController.getInventoryByUser
+);
 router.get("/me/inventory",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
@@ -69,7 +83,7 @@ router.get("/me/inventory",
 
 router.put("/:user_id/role",
   jwtMiddleware.verifyToken,
-  checkAdminMiddleware.verifyRootAdmin,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
   userController.validateRoleBody,
   userController.checkUserExists,
   userController.updateUserRole

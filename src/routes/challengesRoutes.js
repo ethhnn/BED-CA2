@@ -53,6 +53,7 @@ router.put('/:challenge_id',
 
 router.delete('/:challenge_id',
   jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
   userCompletionController.deleteCompletionById,
   wellnessChallengeController.deleteChallengeById//404,200
 );

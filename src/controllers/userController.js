@@ -373,3 +373,14 @@ module.exports.updateProfilePic = (req, res) => {
 
     userModel.updateProfilePic(data, callback);
 };
+
+// Remove inventory item (Admin)
+module.exports.removeUserItem = (req, res) => {
+    const data = { user_id: req.params.user_id, item_id: req.params.item_id };
+    const callback = (error, results) => {
+        if (error) return res.status(500).json({message: "Internal Error"});
+        res.status(204).send();
+    };
+    // Note: You need to add 'deleteInventoryItem' to userModel too!
+    userModel.deleteInventoryItem(data, callback); 
+};
