@@ -1,3 +1,5 @@
+// public/js/playerProfile.js
+
 document.addEventListener("DOMContentLoaded", function () {
     const urlParams = new URLSearchParams(window.location.search);
     const userId = urlParams.get('id'); 
@@ -26,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }, "GET", null, token);
 
     // 2. Fetch Full Collection
+    // UPDATED: Added 'true' as the 6th argument to suppress the Session Timeout modal
     fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, data) => {
         const list = document.getElementById("creature-list");
         list.innerHTML = ""; // Clear loading message
@@ -50,9 +53,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>`;
             });
         } else if (status === 401) {
-            list.innerHTML = '<p class="text-center text-danger">LOGIN REQUIRED TO VIEW COLLECTION</p>';
+            // Now this message will appear instead of the page being blocked!
+            list.innerHTML = '<p class="text-center text-danger" style="text-shadow: 1px 1px 0 #000;">LOGIN REQUIRED TO VIEW COLLECTION</p>';
         } else {
             list.innerHTML = '<p class="text-center text-muted">NO CREATURES FOUND IN THIS COLLECTION.</p>';
         }
-    }, "GET", null, token);
+    }, "GET", null, token, true); // <--- 'true' here suppresses the global modal
 });

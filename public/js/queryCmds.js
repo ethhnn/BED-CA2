@@ -1,7 +1,8 @@
 // public/js/queryCmds.js
 let isShowingTimeout = false; 
 
-function fetchMethod(url, callback, method = "GET", data = null, token = null) {
+// UPDATED: Added 'suppressGlobalAuth' parameter at the end (defaults to false)
+function fetchMethod(url, callback, method = "GET", data = null, token = null, suppressGlobalAuth = false) {
   const headers = {};
   if (data) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = "Bearer " + token;
@@ -15,8 +16,16 @@ function fetchMethod(url, callback, method = "GET", data = null, token = null) {
       const parseJson = response.json().then((json) => json).catch(() => ({}));
 
       parseJson.then((responseData) => {
+        
         // --- UPDATED LOGIC TO TRIGGER ON ANY PAGE ---
         if (!isLoginEndpoint && (response.status === 401 || response.status === 403)) {
+          
+          // NEW CHECK: If suppressGlobalAuth is true, skip the modal and let the page handle it
+          if (suppressGlobalAuth) {
+              callback(response.status, responseData);
+              return;
+          }
+
           console.warn("Unauthorized request. Triggering session timeout modal...");
           localStorage.removeItem("token");
 
