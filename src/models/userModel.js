@@ -24,7 +24,7 @@ module.exports.getAllUser = (callback) =>{
 module.exports.checkUserExists = (data, callback) =>
 { 
     const SQLSTATEMENT = `
-    SELECT user_id, username, email, points, role FROM user
+    SELECT user_id, username, email, points, role, last_leaderboard_claim FROM user
     WHERE user_id = ?;
     `;
     const VALUES = [data.user_id];
