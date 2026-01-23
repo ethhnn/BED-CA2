@@ -14,6 +14,25 @@ body {
     flex-direction: column;
     min-height: 100vh; /* Ensures footer can stay at bottom */
     line-height: 1.8;
+    animation: pageFadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes pageFadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(15px); /* Slide up slightly */
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+
+body.fade-out {
+    opacity: 0;
+    transform: translateY(-15px); /* Slide up and out */
+    transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+    pointer-events: none; /* Prevent clicking anything else while fading */
 }
 
 /* 8-bit Scanline Effect Overlay */
