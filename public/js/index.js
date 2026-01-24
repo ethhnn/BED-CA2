@@ -2,9 +2,19 @@
 
 document.addEventListener("DOMContentLoaded", function () {
     const leaderboardBody = document.getElementById("leaderboard-body");
-    const claimBtn = document.getElementById("claimRewardBtn"); // Select the new button
+    const claimBtn = document.getElementById("claimRewardBtn"); 
     const token = localStorage.getItem("token"); 
-    let currentUserId = null; // Store user ID to check rank later
+    let currentUserId = null; 
+    
+    // NEW: Track eligibility instead of hiding button
+    let isEligible = false; 
+
+    // --- CHECK FOR TUTORIAL FLAG ---
+    if (localStorage.getItem("needs_tutorial") === "true") {
+        if (typeof runTutorial === "function") {
+            runTutorial();
+        }
+    }
 
     // ==========================================
     // 1. LEADERBOARD LOGIC
@@ -12,22 +22,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const displayLeaderboard = (status, data) => {
         if (status === 200) {
             leaderboardBody.innerHTML = "";
+            isEligible = false; // Reset eligibility
 
             if (data.length === 0) {
                 leaderboardBody.innerHTML = `<tr><td colspan="3" class="text-center">NO DATA FOUND...</td></tr>`;
                 return;
             }
 
-            let isUserInTop3 = false;
-
             data.forEach((user, index) => {
-                // Determine icon (Default to 1 if missing)
                 const iconId = user.profile_pic || 1;
                 
-                // Check if current user is in top 3
-                // We compare loose equality because API might return strings/numbers
+                // Check if current user is in Top 3
                 if (currentUserId && index < 3 && user.user_id == currentUserId) {
-                    isUserInTop3 = true;
+                    isEligible = true;
                 }
 
                 const row = `
@@ -51,10 +58,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 leaderboardBody.innerHTML += row;
             });
 
-            // Show claim button if user is in Top 3
-            if (isUserInTop3 && claimBtn) {
-                claimBtn.classList.remove("d-none");
-            }
+            // REMOVED: The block that removed 'd-none' is no longer needed
+            // Button is always visible now.
 
         } else {
             leaderboardBody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">CRITICAL ERROR: FAILED TO LOAD</td></tr>`;
@@ -65,25 +70,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // 2. INITIAL FETCH & AUTH CHECK
     // ==========================================
     
-    // Logic: Fetch User ID FIRST, then Fetch Leaderboard
-    // This ensures we have the ID ready to check if they are in the top 3
     if (token) {
         fetchMethod(`${currentUrl}/auth/me`, (status, userData) => {
             if (status === 200 && userData.user) {
                 currentUserId = userData.user.user_id;
                 
-                // Now check for starter (existing logic)
                 checkUserCreatures(currentUserId);
                 
-                // Now load leaderboard (so we can highlight/check rank)
                 fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
             } else {
-                // Fallback if token invalid but exists
                 fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
             }
         }, "GET", null, token);
     } else {
-        // Not logged in? Just show leaderboard
         fetchMethod(`${currentUrl}/users/leaderboard/top10`, displayLeaderboard);
     }
 
@@ -92,11 +91,17 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
     if (claimBtn) {
         claimBtn.addEventListener("click", () => {
-            // Endpoint: PUT /users/claim
+            // NEW: Security Check
+            if (!isEligible) {
+                alert("ACCESS DENIED: YOU MUST RANK IN THE TOP 3 TO CLAIM REWARDS.");
+                return;
+            }
+
             fetchMethod(`${currentUrl}/users/claim`, (status, response) => {
                 if (status === 200) {
                     alert(`REWARD CLAIMED! YOU RECEIVED ITEM ID: ${response.item_id}`);
-                    claimBtn.classList.add("d-none"); // Hide button after claim
+                    // Optionally hide it after claiming to prevent spam
+                    // claimBtn.classList.add("d-none"); 
                 } else if (status === 409) {
                     alert("ALREADY CLAIMED TODAY! COME BACK TOMORROW.");
                 } else {
@@ -179,6 +184,10 @@ document.addEventListener("DOMContentLoaded", function () {
         fetchMethod(`${currentUrl}/creature/start`, (status, response) => {
             if (status === 201) {
                 alert("COMPANION ACQUIRED! WELCOME TO THE JOURNEY.");
+                
+                // --- SET TUTORIAL FLAG ---
+                localStorage.setItem("needs_tutorial", "true");
+                
                 window.location.reload(); 
             } else {
                 alert("ERROR: " + (response.message || "COULD NOT SELECT STARTER"));

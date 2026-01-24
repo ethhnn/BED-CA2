@@ -18,7 +18,7 @@
             </a>
             
             <div class="ms-auto d-flex align-items-center">
-                <a href="dex.html" class="btn-pixel btn-blue me-4 text-decoration-none">VIEW DEX</a>
+                <a href="dex.html" id="nav-dex" class="btn-pixel btn-blue me-4 text-decoration-none">VIEW DEX</a>
                 
                 <div id="authButtons" class="d-flex align-items-center">
                     <a href="loginUser.html" id="loginButton" class="btn-pixel me-3">LOGIN</a>
@@ -27,7 +27,7 @@
                     <a href="inventory.html" id="inventoryButton" class="btn-pixel d-none me-3">INVENTORY</a>
 
                     <a href="userProfile.html" id="profileButton" class="btn-pixel d-none me-3">PROFILE</a>
-                    <a href="forum.html" class="btn-pixel me-3">FORUM</a>
+                    <a href="forum.html" id="nav-forum" class="btn-pixel me-3">FORUM</a>
                     <button id="logoutButton" class="btn-pixel btn-red d-none">LOGOUT</button>
                 </div>
             </div>
@@ -63,9 +63,9 @@
                     <li>🐉 Evolve Creatures</li>
                 </ul>
                 <div class="mt-5 d-flex gap-4">
-                    <a href="shop.html" class="btn-pixel btn-blue text-decoration-none">VISIT SHOP</a>
-                    <a href="challenges.html" class="btn-pixel text-decoration-none">CHALLENGES</a>
-                    <a href="collection.html" class="btn-pixel btn-blue text-decoration-none">YOUR CREATURES</a>
+                    <a href="shop.html" id="link-shop" class="btn-pixel btn-blue text-decoration-none">VISIT SHOP</a>
+                    <a href="challenges.html" id="link-challenges" class="btn-pixel text-decoration-none">CHALLENGES</a>
+                    <a href="collection.html" id="link-collection" class="btn-pixel btn-blue text-decoration-none">YOUR CREATURES</a>
                 </div>
             </div>
 
@@ -73,7 +73,7 @@
                 <div class="leaderboard-card indexleaderboard">
                     <div class="card-header-pixel d-flex justify-content-between align-items-center">
                         <span>LEADERBOARD - TOP 10</span>
-                        <button id="claimRewardBtn" class="btn-pixel btn-sm d-none" style="font-size: 8px; padding: 4px 8px;">
+                        <button id="claimRewardBtn" class="btn-pixel btn-sm" style="font-size: 8px; padding: 4px 8px;">
                             CLAIM DAILY REWARD
                         </button>
                     </div>
@@ -136,6 +136,7 @@
     <script src="js/getCurrentURL.js"></script>
     <script src="js/queryCmds.js"></script>
     <script src="js/userNavbarToggle.js"></script>
+    <script src="js/tutorial.js"></script>
     <script src="js/index.js"></script>
     <script src="js/transition.js"></script>
 </body>
