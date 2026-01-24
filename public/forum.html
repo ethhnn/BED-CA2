@@ -17,7 +17,7 @@
             </a>
             <div class="ms-auto d-flex align-items-center">
                 <a href="userProfile.html" class="btn-pixel me-3">PROFILE</a>
-                <a href="index.html" class="btn-pixel btn-red">LOGOUT</a>
+                <a href="index.html" class="btn-pixel">BACK TO HOME</a>
             </div>
         </div>
     </nav>
@@ -39,12 +39,12 @@
 
     <div class="modal fade" id="discussionModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <div class="modal-content bg-dark border-3 border-secondary" style="border-radius: 0;">
+            <div class="modal-content bg-dark border-3 border-secondary rounded-0-force">
                 
                 <div class="modal-header border-bottom border-secondary">
                     <div>
                         <h5 class="modal-title text-cyber" id="modal-thread-title">LOADING...</h5>
-                        <p class="mb-0 text-white small" id="modal-thread-meta" style="font-size: 10px;">...</p>
+                        <p class="mb-0 text-white-force text-xs" id="modal-thread-meta">...</p>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -54,8 +54,8 @@
 
                 <div class="modal-footer border-top border-secondary bg-dark d-block">
                     <div class="input-group">
-                        <textarea id="modal-reply-input" class="form-control bg-black text-white border-secondary" rows="2" placeholder="Transmit reply..." style="resize: none; color: white !important;"></textarea>
-                        <button id="modal-reply-btn" class="btn btn-outline-info border-secondary" type="button" style="border-radius: 0;">
+                        <textarea id="modal-reply-input" class="form-control bg-black text-white-force border-secondary no-resize" rows="2" placeholder="Transmit reply..."></textarea>
+                        <button id="modal-reply-btn" class="btn btn-outline-info border-secondary rounded-0-force" type="button">
                             SEND
                         </button>
                     </div>
@@ -73,8 +73,8 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="text" id="new-thread-title" class="form-control bg-black text-white border-secondary mb-3" placeholder="Subject..." style="color: white !important;">
-                    <textarea id="new-thread-content" class="form-control bg-black text-white border-secondary" rows="5" placeholder="Message..." style="color: white !important;"></textarea>
+                    <input type="text" id="new-thread-title" class="form-control bg-black text-white-force border-secondary mb-3" placeholder="Subject...">
+                    <textarea id="new-thread-content" class="form-control bg-black text-white-force border-secondary" rows="5" placeholder="Message..."></textarea>
                 </div>
                 <div class="modal-footer border-secondary">
                     <button id="submit-thread-btn" class="btn-pixel btn-blue w-100">BROADCAST</button>
@@ -87,9 +87,19 @@
         <p>WELLNESS CREATURES &copy; 2026</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"
+      integrity="sha384-fbbOQedDUMZZ5KreZpsbe1LCZPVmfTnH7ois6mU1QK+m14rQ1l2bGBq41eYeM/fS"
+      crossorigin="anonymous"
+    ></script>
     <script src="js/getCurrentURL.js"></script>
     <script src="js/queryCmds.js"></script>
+    <script src="js/userNavbarToggle.js"></script> 
     <script src="js/forum.js"></script>
     <script src="js/transition.js"></script>
 </body>

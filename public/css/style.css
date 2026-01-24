@@ -1021,7 +1021,74 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: translateY(0); }
 }
+/* --- TUTORIAL SYSTEM STYLES --- */
 
+/* The dark background overlay */
+.tutorial-overlay {
+    position: fixed;
+    top: 0; 
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85); /* Dark dim */
+    z-index: 9998; /* High, but below the highlighted element */
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: all; /* Blocks clicks on background */
+}
+
+.tutorial-overlay.active {
+    opacity: 1;
+}
+
+/* The element currently being explained */
+.tutorial-highlight {
+    position: relative;
+    z-index: 9999 !important; /* Above the overlay */
+    background-color: var(--background-dark); /* Ensure bg isn't transparent */
+    box-shadow: 0 0 0 4px var(--cyber-blue), 0 0 20px var(--cyber-blue); /* Neon border */
+    transition: all 0.3s;
+    pointer-events: none; /* Prevent clicking the button during tutorial */
+}
+
+/* The Explanation Box */
+.tutorial-box {
+    position: absolute;
+    width: 300px;
+    background-color: var(--container-bg);
+    border: 4px solid #fff;
+    padding: 15px;
+    color: #fff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    line-height: 1.6;
+    z-index: 10000;
+    box-shadow: 8px 8px 0px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.3s, top 0.3s, left 0.3s;
+}
+
+.tutorial-box.active {
+    opacity: 1;
+}
+
+.tutorial-next-btn {
+    display: block;
+    margin-top: 15px;
+    width: 100%;
+    background-color: var(--cyber-blue);
+    color: #000;
+    border: 2px solid #fff;
+    padding: 8px;
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.tutorial-next-btn:hover {
+    background-color: #fff;
+    color: #000;
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);
