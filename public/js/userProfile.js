@@ -25,14 +25,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 const displayPoints = document.getElementById("display-points");
                 const editUsernameInput = document.getElementById("edit-username");
                 
-                // NEW: Get the profile image element
+                // Get the profile image element
                 const profilePic = document.getElementById("profile-pic-display");
 
                 if (displayUser) displayUser.innerText = user.username.toUpperCase();
                 if (displayPoints) displayPoints.innerText = `${user.points ?? 0} PTS`;
                 if (editUsernameInput) editUsernameInput.value = user.username;
                 
-                // NEW: Set the profile picture source (default to 1)
+                // Set the profile picture source (default to 1)
                 if (profilePic) {
                     const iconId = user.profile_pic || 1; 
                     profilePic.src = `images/pfp_${iconId}.png`;
@@ -332,7 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 11. Handle Profile Picture Selection (NEW Logic)
+    // 11. Handle Profile Picture Selection
     const changePfpBtn = document.getElementById("change-pfp-btn");
     if (changePfpBtn) {
         changePfpBtn.addEventListener("click", function() {
@@ -344,7 +344,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Attach click listeners to the images inside the PFP modal
     document.querySelectorAll(".pfp-option").forEach(img => {
         img.addEventListener("click", function() {
             const selectedId = this.getAttribute("data-id");
@@ -352,7 +351,6 @@ document.addEventListener("DOMContentLoaded", function () {
             
             const data = { profile_pic: selectedId };
 
-            // PUT request to update the icon
             fetchMethod(`${currentUrl}/users/me/icon`, (status, response) => {
                 if (status === 200) {
                     location.reload();
@@ -365,6 +363,32 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "PUT", data, token);
         });
     });
+
+    // 12. Handle Delete Account (NEW)
+    const deleteAccountBtn = document.getElementById("delete-account-btn");
+    if (deleteAccountBtn) {
+        deleteAccountBtn.addEventListener("click", function() {
+            // Confirm dialog to prevent accidental deletion
+            if (confirm("WARNING: ARE YOU SURE YOU WANT TO DELETE YOUR ACCOUNT PERMANENTLY? THIS ACTION CANNOT BE UNDONE.")) {
+                
+                // Call the DELETE /users/me endpoint
+                fetchMethod(`${currentUrl}/users/me`, (status, response) => {
+                    if (status === 204 || status === 200) {
+                        alert("ACCOUNT DELETED. GOODBYE.");
+                        // Clear session and redirect to home
+                        localStorage.removeItem("token");
+                        window.location.href = "index.html";
+                    } else {
+                        // Handle errors
+                        if (warningCard && warningText) {
+                            warningCard.classList.remove("d-none");
+                            warningText.innerText = response.message || "FAILED TO DELETE ACCOUNT";
+                        }
+                    }
+                }, "DELETE", null, token);
+            }
+        });
+    }
 
     // Initial Load
     loadUserData();
