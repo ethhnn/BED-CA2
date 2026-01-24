@@ -37,9 +37,11 @@ app.use(cors());
 //////////////////////////////////////////////////////
 const mainRoutes = require('./routes/mainRoutes');
 const jwtBcryptRoutes = require('./routes/jwtBcryptRoutes');
+const forumRoutes = require('./routes/forumRoutes');
 
 app.use("/", mainRoutes);
 app.use("/auth", jwtBcryptRoutes); 
+app.use("/api/forum", forumRoutes);
 
 //////////////////////////////////////////////////////
 // SETUP STATIC FILES
