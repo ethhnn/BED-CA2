@@ -133,7 +133,8 @@ document.addEventListener("DOMContentLoaded", function () {
             // Hide any previous edit warning
             document.getElementById("editWarningCard").classList.add("d-none");
 
-            fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
+            // --- UPDATED URL: Using the new /challenges/admin/:id endpoint ---
+            fetchMethod(`${currentUrl}/challenges/admin/${id}`, (status, data) => {
                 if (status === 200 && Array.isArray(data) && data.length > 0) {
                     const item = data[0]; 
                     document.getElementById("edit-id").value = id;

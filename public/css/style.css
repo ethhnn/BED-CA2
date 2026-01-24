@@ -1021,29 +1021,7 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: translateY(0); }
 }
-/* --- ADMIN SPECIFIC STYLES --- */
 
-/* Brighter inputs for Admin Console */
-/* Updated selector to override global input.form-control specificity */
-input.form-control.bright-input {
-    background-color: #333333 !important; /* Distinctly lighter gray */
-    border: 3px solid #888888 !important; /* Bright border */
-    color: #ffffff !important;
-    box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
-    transition: all 0.2s ease-in-out;
-}
-
-input.form-control.bright-input:focus {
-    background-color: #444444 !important; /* Even brighter on focus */
-    border-color: var(--cyber-blue) !important;
-    box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
-}
-
-/* Ensure placeholder text is also bright/visible */
-input.form-control.bright-input::placeholder {
-    color: #bbbbbb !important;
-    opacity: 1;
-}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);

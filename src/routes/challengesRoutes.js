@@ -39,6 +39,13 @@ router.post('/:challenge_id',
 // =====================
 // PARAMETER ROUTES
 // =====================
+// --- ADMIN-ONLY ROUTE ---
+// Use this for the "Edit" button in your Admin Panel
+router.get('/admin/:challenge_id',
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin, // Optional security
+  userCompletionController.getChallengeById // Gets raw data even if 0 completions
+);
 
 router.get('/:challenge_id',
   userCompletionController.checkAttempts,//404
