@@ -93,10 +93,6 @@ module.exports.errorChecks = (req,res,next) =>{
             if (results.length === 0) {
                 return res.status(404).json({ message: "Challenge Id not found" });
             }
-            // Owner check
-            if (results[0].creator_id !== res.locals.userId){
-                return res.status(403).json({ message: "Not the Owner of this Challenge" });
-            }
                 // Store creator_id for use in the next handler
                 req.creator_id = results[0].creator_id;
                 next()

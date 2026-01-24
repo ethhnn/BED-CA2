@@ -47,6 +47,7 @@ router.get('/:challenge_id',
 
 router.put('/:challenge_id',
   jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
   wellnessChallengeController.errorChecks, //400,404,403
   wellnessChallengeController.updateChallengeById//200
 );
