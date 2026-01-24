@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }, "GET", null, token);
 
     function initAdminPage() {
-        // TABS
+        // --- TABS ---
         const tabButtons = document.querySelectorAll('.tab-btn');
         const sections = document.querySelectorAll('.admin-section');
 
@@ -34,13 +34,13 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
-        // MODALS
+        // --- MODALS ---
         const editModalEl = document.getElementById('editChallengeModal');
         const editModal = new bootstrap.Modal(editModalEl);
         const invModalEl = document.getElementById('inventoryModal');
         const invModal = new bootstrap.Modal(invModalEl);
 
-        // HELPER: Reusable Warning Logic
+        // --- HELPER: Reusable Warning Logic ---
         const showWarning = (cardId, textId, message) => {
             const warningCard = document.getElementById(cardId);
             const warningText = document.getElementById(textId);
@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         };
 
-        // LOAD CHALLENGES
+        // --- LOAD CHALLENGES ---
         const loadChallenges = () => {
             const container = document.getElementById("challenge-list-container");
             container.innerHTML = '<p class="text-muted">LOADING DATA...</p>';
@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
-        // CREATE CHALLENGE
+        // --- CREATE CHALLENGE ---
         const createForm = document.getElementById("create-challenge-form");
         if (createForm) {
             createForm.addEventListener("submit", function(e) {
@@ -128,12 +128,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "DELETE", null, token);
         };
 
-        // OPEN EDIT MODAL
+        // --- OPEN EDIT MODAL ---
         const openEditModal = (id) => {
             // Hide any previous edit warning
             document.getElementById("editWarningCard").classList.add("d-none");
 
-            // --- UPDATED URL: Using the new /challenges/admin/:id endpoint ---
+            // Fetch details to populate form
             fetchMethod(`${currentUrl}/challenges/admin/${id}`, (status, data) => {
                 if (status === 200 && Array.isArray(data) && data.length > 0) {
                     const item = data[0]; 
@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
-        // SAVE EDITED CHALLENGE
+        // --- SAVE EDITED CHALLENGE ---
         const saveBtn = document.getElementById("save-challenge-btn");
         if (saveBtn) {
             saveBtn.addEventListener("click", () => {
@@ -173,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        // USER MANAGEMENT
+        // --- USER MANAGEMENT ---
         const loadUsers = () => {
             const tbody = document.getElementById("user-list-body");
             tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">LOADING USERS...</td></tr>';
@@ -184,6 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     const myRole = currentUser.role;
                     const myId = currentUser.user_id;
 
+                    // Filter users based on role
                     const visibleUsers = data.filter(u => {
                         if (myRole === 'admin' && u.role === 'rootadmin') return false;
                         return true;
@@ -229,6 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         </tr>
                     `}).join('');
                     
+                    // Attach event listeners
                     document.querySelectorAll('.delete-user-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => deleteUser(e.target.getAttribute('data-id')));
                     });
@@ -271,6 +273,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "PUT", { role: role }, token);
         };
 
+        // --- UPDATED INVENTORY LOGIC (CENTERED) ---
         const viewInventory = (id, username) => {
             document.getElementById("inv-modal-title").innerText = `INVENTORY: ${username.toUpperCase()}`;
             const container = document.getElementById("admin-inventory-grid");
@@ -278,34 +281,83 @@ document.addEventListener("DOMContentLoaded", function () {
 
             fetchMethod(`${currentUrl}/users/${id}/inventory`, (status, data) => {
                 if (status === 200 && Array.isArray(data)) {
+                    // Force the grid to center its columns
+                    container.className = "row g-3 justify-content-center"; 
+
                     if (data.length === 0) {
                         container.innerHTML = `<p class="text-muted w-100 text-center">EMPTY INVENTORY</p>`;
                     } else {
+                        // Render Inventory Items Centered
                         container.innerHTML = data.map(item => `
-                            <div class="col-md-4">
-                                <div class="border border-secondary p-2 text-center">
-                                    <p class="text-white small mb-1">${item.name}</p>
-                                    <p class="text-cyber small">QTY: ${item.quantity}</p>
-                                    <button class="btn btn-sm btn-danger w-100 del-item-btn" style="font-size:10px;" 
-                                        data-uid="${id}" data-iid="${item.item_id}">REMOVE</button>
+                            <div class="col-md-6"> 
+                                <div class="border border-secondary p-3 text-center mb-2 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <p class="text-white fw-bold mb-3">${item.name}</p>
+                                    
+                                    <div class="input-group input-group-sm mb-3" style="max-width: 250px;"> <span class="input-group-text bg-dark text-secondary border-secondary">QTY</span>
+                                        <input type="number" 
+                                               id="qty-${id}-${item.item_id}" 
+                                               class="form-control bg-dark text-white text-center border-secondary" 
+                                               value="${item.quantity}" 
+                                               min="0">
+                                        <button class="btn btn-success update-btn border-success" 
+                                                data-uid="${id}" 
+                                                data-iid="${item.item_id}">
+                                            SAVE
+                                        </button>
+                                    </div>
+
+                                    <button class="btn btn-sm btn-outline-danger w-100 del-item-btn mt-auto" 
+                                            style="font-size:10px; max-width: 250px;" 
+                                            data-uid="${id}" 
+                                            data-iid="${item.item_id}">
+                                        DELETE ITEM
+                                    </button>
                                 </div>
                             </div>
                         `).join('');
                         
+                        // Attach Delete Listeners
                         document.querySelectorAll('.del-item-btn').forEach(btn => {
                             btn.addEventListener('click', (e) => {
                                 removeItem(e.target.getAttribute('data-uid'), e.target.getAttribute('data-iid'));
                             });
                         });
+
+                        // Attach Update Listeners
+                        document.querySelectorAll('.update-btn').forEach(btn => {
+                            btn.addEventListener('click', (e) => {
+                                const uid = e.target.getAttribute('data-uid');
+                                const iid = e.target.getAttribute('data-iid');
+                                const newQty = document.getElementById(`qty-${uid}-${iid}`).value;
+                                updateItemQty(uid, iid, newQty);
+                            });
+                        });
                     }
                     invModal.show();
                 } else {
-                    container.innerHTML = `<p class="text-danger">ERROR LOADING INVENTORY</p>`;
+                    container.innerHTML = `<p class="text-danger text-center w-100">ERROR LOADING INVENTORY</p>`;
                     invModal.show();
                 }
             }, "GET", null, token);
         };
 
+        // --- UPDATE QUANTITY FUNCTION ---
+        const updateItemQty = (userId, itemId, quantity) => {
+            const data = { quantity: quantity };
+
+            fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, response) => {
+                if (status === 200) {
+                    alert("QUANTITY UPDATED!");
+                    // Refresh the modal to reflect changes
+                    const title = document.getElementById("inv-modal-title").innerText.replace("INVENTORY: ", "");
+                    viewInventory(userId, title);
+                } else {
+                    alert("Error: " + (response.message || "Update Failed"));
+                }
+            }, "PUT", data, token);
+        };
+
+        // --- REMOVE ITEM FUNCTION ---
         const removeItem = (userId, itemId) => {
             if(!confirm("REMOVE ITEM FROM USER INVENTORY?")) return;
             fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, data) => {

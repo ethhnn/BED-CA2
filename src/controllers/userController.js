@@ -384,3 +384,28 @@ module.exports.removeUserItem = (req, res) => {
     // Note: You need to add 'deleteInventoryItem' to userModel too!
     userModel.deleteInventoryItem(data, callback); 
 };
+module.exports.updateUserItemQuantity = (req, res) => {
+    const { quantity } = req.body; // Get quantity from the "body"
+    const { user_id, item_id } = req.params; // Get IDs from the URL
+
+    // Validate that quantity is a number
+    if (quantity === undefined || quantity === null) {
+        return res.status(400).json({ message: "Quantity is required." });
+    }
+
+    const data = {
+        user_id: user_id,
+        item_id: item_id,
+        quantity: quantity
+    };
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error updating quantity:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        res.status(200).json({ message: "Quantity updated successfully." });
+    };
+
+    userModel.updateInventoryQty(data, callback);
+};

@@ -199,3 +199,14 @@ module.exports.deleteInventoryItem = (data, callback) => {
     const VALUES = [data.user_id, data.item_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
+
+module.exports.updateInventoryQty = (data, callback) => {
+    const SQLSTATEMENT = `
+        UPDATE UserInventory
+        SET quantity = ?
+        WHERE user_id = ? AND item_id = ?;
+    `;
+    // Note the order: quantity first, then the IDs
+    const VALUES = [data.quantity, data.user_id, data.item_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};

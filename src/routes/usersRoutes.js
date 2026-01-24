@@ -57,6 +57,11 @@ router.delete("/:user_id/inventory/:item_id",
     checkAdminMiddleware.verifyAdminOrRootAdmin,
     userController.removeUserItem
 );
+router.put("/:user_id/inventory/:item_id", 
+    jwtMiddleware.verifyToken, 
+    checkAdminMiddleware.verifyAdminOrRootAdmin,
+    userController.updateUserItemQuantity
+);
 router.get("/me/completions",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
@@ -68,17 +73,17 @@ router.get("/:user_id/completions",
   userController.checkUserExists,  
   userCompletionController.getCompletionsByUserId 
 );
-router.get("/:user_id/inventory",
-  jwtMiddleware.verifyToken,
-  checkAdminMiddleware.verifyAdminOrRootAdmin,
-  userController.checkUserExists,
-  userController.getInventoryByUser
-);
 router.get("/me/inventory",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
   userController.checkUserExists,//404
   userController.getInventoryByUser//200
+);
+router.get("/:user_id/inventory",
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
+  userController.checkUserExists,
+  userController.getInventoryByUser
 );
 
 router.put("/:user_id/role",
