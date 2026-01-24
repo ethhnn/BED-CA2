@@ -57,9 +57,10 @@ module.exports.checkAttempts = (data, callback) => {
 // Retrieve users and details for a specific challenge
 module.exports.getChallengeById = (data, callback) => {
     const SQLSTATEMENT = `
-    SELECT user_id, details
-    FROM usercompletion
-    WHERE challenge_id = ?;
+    SELECT uc.user_id, uc.details, u.username
+    FROM UserCompletion uc
+    INNER JOIN User u ON uc.user_id = u.user_id
+    WHERE uc.challenge_id = ?;
     `;
 
     const VALUES = [data.challenge_id];

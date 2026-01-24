@@ -15,38 +15,74 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // Helper to load available challenges and attach listeners to bypass CSP
+    // Helper to load available challenges
     const loadChallenges = () => {
         fetchMethod(`${currentUrl}/challenges`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
-                listContainer.innerHTML = data.map(challenge => `
+                listContainer.innerHTML = data.map(challenge => {
+                    // Default to pfp_1 if null
+                    const iconId = challenge.profile_pic || 1; 
+                    
+                    return `
                     <div class="col-md-6 col-lg-4">
-                        <div class="profile-card h-100 p-4 d-flex flex-column">
-                            <div class="mb-auto">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h4 class="text-cyber mb-0">${challenge.description.toUpperCase()}</h4>
-                                    <span class="text-muted" style="font-size: 8px;">BY: ${(challenge.creator_name || "SYSTEM").toUpperCase()}</span>
+                        <div class="profile-card h-100 p-4 d-flex flex-column shadow-sm">
+                            
+                            <div class="d-flex align-items-center mb-4">
+                                <img src="images/pfp_${iconId}.png" 
+                                     alt="Creator" 
+                                     class="rounded-circle border border-2 border-secondary me-3" 
+                                     style="width: 50px; height: 50px; object-fit: cover; background: #000;">
+                                
+                                <div>
+                                    <h5 class="text-cyber mb-1" style="font-size: 16px;">
+                                        ${challenge.description.toUpperCase()}
+                                    </h5>
+                                    <span class="text-muted small" style="font-size: 10px; letter-spacing: 1px;">
+                                        CREATED BY: ${(challenge.creator_name || "SYSTEM").toUpperCase()}
+                                    </span>
                                 </div>
-                                <p class="pts-glow mb-4">${challenge.points} PTS</p>
+                                
+                                <div class="ms-auto text-end">
+                                    <span class="badge bg-dark border border-secondary text-info pts-glow" style="font-size: 12px;">
+                                        ${challenge.points} PTS
+                                    </span>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="small text-muted mb-1" style="font-size: 8px;">COMPLETION DETAILS</label>
+
+                            <div class="mb-4">
+                                <label class="text-secondary small mb-2" style="font-size: 10px; letter-spacing: 1px;">
+                                    MISSION REPORT
+                                </label>
                                 <input type="text" id="details-${challenge.challenge_id}" 
-                                    class="form-control bg-dark text-white border-secondary pixel-input" 
-                                    placeholder="HOW DID YOU DO IT?">
+                                    class="form-control bg-dark text-white border-secondary pixel-input py-2" 
+                                    placeholder="ENTER COMPLETION DETAILS..."
+                                    style="font-size: 12px;">
                             </div>
-                            <button class="btn-pixel btn-blue w-100 mt-auto complete-btn" data-id="${challenge.challenge_id}">
-                                COMPLETE CHALLENGE
-                            </button>
+                            
+                            <div class="mt-auto d-flex gap-3">
+                                <button class="btn-pixel btn-blue w-100 py-2 complete-btn" data-id="${challenge.challenge_id}">
+                                    COMPLETE
+                                </button>
+                                <button class="btn-pixel btn-outline-info w-50 py-2 view-attempts-btn" data-id="${challenge.challenge_id}" style="font-size: 10px;">
+                                    LOGS
+                                </button>
+                            </div>
+
                         </div>
                     </div>
-                `).join('');
+                `}).join('');
 
-                // NEW: Attach event listeners via JS to bypass CSP
+                // Attach listeners for Complete
                 document.querySelectorAll('.complete-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
-                        const id = e.target.getAttribute('data-id');
-                        handleChallengeCompletion(id);
+                        handleChallengeCompletion(e.target.getAttribute('data-id'));
+                    });
+                });
+
+                // Attach listeners for View Attempts
+                document.querySelectorAll('.view-attempts-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        viewAttempts(e.target.getAttribute('data-id'));
                     });
                 });
             }
@@ -61,13 +97,48 @@ document.addEventListener("DOMContentLoaded", function () {
         fetchMethod(`${currentUrl}/challenges/${id}`, (status, response) => {
             if (status === 201) {
                 alert(`CHALLENGE LOGGED: ${details.toUpperCase()}`);
-                // Refresh data without full page reload
                 loadUserPoints();
                 loadChallenges(); 
             } else {
                 alert("ERROR: " + (response.message || "COULD NOT LOG COMPLETION").toUpperCase());
             }
         }, "POST", { details }, token);
+    };
+
+    // Function to View Attempts via Modal
+    const viewAttempts = (id) => {
+        const modalBody = document.getElementById("attempts-list-body");
+        modalBody.innerHTML = '<p class="text-muted text-center mt-3">LOADING DATA...</p>';
+        
+        const attemptsModal = new bootstrap.Modal(document.getElementById('attemptsModal'));
+        attemptsModal.show();
+
+        fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
+            if (status === 200 && Array.isArray(data)) {
+                if (data.length === 0) {
+                    modalBody.innerHTML = '<p class="text-muted text-center mt-3">NO LOGS FOUND.</p>';
+                } else {
+                    // UPDATED: Added max-height and overflow-y: auto for scrolling
+                    // UPDATED: Changed text-muted to text-info for brighter details
+                    modalBody.innerHTML = `
+                        <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                            ${data.map(item => `
+                                <div class="list-group-item bg-black border-bottom border-secondary text-white px-3 py-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="text-white small fw-bold">USER: ${(item.username || "UNKNOWN").toUpperCase()}</span>
+                                    </div>
+                                    <p class="text-info small mb-0 fst-italic">"${item.details}"</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            } else if (status === 404) {
+                modalBody.innerHTML = '<p class="text-muted text-center mt-3">NO LOGS RECORDED YET.</p>';
+            } else {
+                modalBody.innerHTML = '<p class="text-danger text-center mt-3">ERROR LOADING LOGS.</p>';
+            }
+        }, "GET", null, token);
     };
 
     // Initial Load

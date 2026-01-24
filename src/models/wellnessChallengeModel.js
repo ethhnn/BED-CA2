@@ -18,7 +18,8 @@ module.exports.getAllChallenges = (callback) => {
         wc.description, 
         wc.points, 
         wc.creator_id, 
-        u.username AS creator_name
+        u.username AS creator_name,
+        u.profile_pic
     FROM WellnessChallenge wc
     INNER JOIN User u ON wc.creator_id = u.user_id;
     `;
