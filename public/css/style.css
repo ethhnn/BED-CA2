@@ -796,6 +796,14 @@ input:-webkit-autofill:focus {
 .nav-tabs-pixel .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .nav-tabs-pixel .nav-link.active { background-color: transparent; color: var(--cyber-blue); border-bottom: 3px solid var(--cyber-blue); }
 
+.admin-section { 
+    display: none; 
+    animation: fadeIn 0.3s ease-in-out; 
+}
+
+.admin-section.active { 
+    display: block; 
+}
 /* Tutorials */
 .tutorial-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
