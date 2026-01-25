@@ -1,5 +1,3 @@
-// public/js/inventory.js
-
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     const grid = document.getElementById("inventory-grid");
@@ -22,6 +20,36 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
+
+    // --- MAIN LOGIC ---
     fetchMethod(`${currentUrl}/auth/me`, (status, userData) => {
         if (status === 200 && userData.user) {
             currentUserId = userData.user.user_id;
@@ -138,11 +166,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Validation
         if (isNaN(qtyToUse) || qtyToUse < 1) {
-            alert("Please enter a valid quantity.");
+            // REPLACED ALERT
+            showAlert("PLEASE ENTER A VALID QUANTITY.", "INPUT ERROR");
             return;
         }
         if (qtyToUse > maxQuantity) {
-            alert(`You only have ${maxQuantity} of this item!`);
+            // REPLACED ALERT
+            showAlert(`YOU ONLY HAVE ${maxQuantity} OF THIS ITEM!`, "INVENTORY ERROR");
             return;
         }
 
@@ -155,12 +185,14 @@ document.addEventListener("DOMContentLoaded", function () {
             if (status === 200) {
                 // Calculate total gain based on response
                 const totalGain = response.used_quantity * response.satisfaction_gain_each;
-                alert(`SUCCESS! USED ${response.used_quantity} ITEM(S).\nSATISFACTION INCREASED BY +${totalGain}`);
+                // REPLACED ALERT
+                showAlert(`SUCCESS! USED ${response.used_quantity} ITEM(S).\nSATISFACTION INCREASED BY +${totalGain}`, "ITEM CONSUMED");
                 
                 useItemModal.hide();
                 loadInventory(); 
             } else {
-                alert("ERROR: " + (response.message || "COULD NOT USE ITEM"));
+                // REPLACED ALERT
+                showAlert("ERROR: " + (response.message || "COULD NOT USE ITEM"), "ERROR");
             }
         }, "PUT", data, token);
     });

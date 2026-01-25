@@ -7,6 +7,63 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let currentUser = null;
 
+    // --- CUSTOM POPUP LOGIC ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="localConfirmModal" tabindex="-1" style="z-index: 10001;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-danger rounded-0">
+                        <div class="modal-header border-bottom border-danger">
+                            <h5 class="modal-title text-danger" id="localConfirmTitle">CONFIRM ACTION</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localConfirmBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-danger justify-content-center">
+                            <button type="button" class="btn-pixel btn-secondary me-3" data-bs-dismiss="modal">CANCEL</button>
+                            <button type="button" class="btn-pixel btn-red" id="localConfirmYesBtn">PROCEED</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
+
+    const showConfirm = (msg, onConfirm) => {
+        document.getElementById('localConfirmBody').innerText = msg.toUpperCase();
+        const yesBtn = document.getElementById('localConfirmYesBtn');
+        const newBtn = yesBtn.cloneNode(true);
+        yesBtn.parentNode.replaceChild(newBtn, yesBtn);
+        const modal = new bootstrap.Modal(document.getElementById('localConfirmModal'));
+        modal.show();
+        newBtn.addEventListener('click', () => {
+            modal.hide();
+            if (onConfirm) onConfirm();
+        });
+    };
+
     // 1. FETCH CURRENT USER
     fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
         if (status === 200) {
@@ -28,8 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 tabButtons.forEach(b => b.classList.remove('active'));
                 sections.forEach(s => s.classList.remove('active'));
                 this.classList.add('active');
-                const tabId = this.getAttribute('data-tab');
-                const targetSection = document.getElementById(`${tabId}-section`);
+                const targetSection = document.getElementById(`${this.getAttribute('data-tab')}-section`);
                 if (targetSection) targetSection.classList.add('active');
             });
         });
@@ -40,20 +96,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const invModalEl = document.getElementById('inventoryModal');
         const invModal = new bootstrap.Modal(invModalEl);
 
-        // --- HELPER: Reusable Warning Logic ---
         const showWarning = (cardId, textId, message) => {
             const warningCard = document.getElementById(cardId);
             const warningText = document.getElementById(textId);
             if (warningCard && warningText) {
                 warningText.innerText = message;
                 warningCard.classList.remove("d-none");
-                
-                // Auto-hide after 5 seconds
-                setTimeout(() => {
-                    warningCard.classList.add("d-none");
-                }, 5000);
+                setTimeout(() => warningCard.classList.add("d-none"), 5000);
             } else {
-                alert(message);
+                showAlert(message);
             }
         };
 
@@ -97,11 +148,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 e.preventDefault();
                 const descInput = document.getElementById("new-challenge-desc");
                 const ptsInput = document.getElementById("new-challenge-points");
-                
                 const desc = descInput.value.trim();
                 const pts = ptsInput.value.trim();
 
-                // Validate Create Form
                 if (!desc || !pts) {
                     showWarning("warningCard", "warningText", "MISSING DESCRIPTION OR POINTS");
                     return;
@@ -109,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 fetchMethod(`${currentUrl}/challenges`, (status, data) => {
                     if (status === 201) {
-                        alert("CHALLENGE CREATED SUCCESSFULLY");
+                        showAlert("CHALLENGE CREATED SUCCESSFULLY", "SUCCESS");
                         createForm.reset();
                         document.getElementById("warningCard").classList.add("d-none");
                         loadChallenges();
@@ -121,19 +170,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const deleteChallenge = (id) => {
-            if (!confirm("DELETE THIS CHALLENGE PERMANENTLY?")) return;
-            fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
-                if (status === 204 || status === 200) loadChallenges();
-                else alert("ERROR: " + (data.message || "COULD NOT DELETE"));
-            }, "DELETE", null, token);
+            showConfirm("DELETE THIS CHALLENGE PERMANENTLY?", () => {
+                fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
+                    if (status === 204 || status === 200) loadChallenges();
+                    else showAlert("ERROR: " + (data.message || "COULD NOT DELETE"), "ERROR");
+                }, "DELETE", null, token);
+            });
         };
 
-        // --- OPEN EDIT MODAL ---
         const openEditModal = (id) => {
-            // Hide any previous edit warning
             document.getElementById("editWarningCard").classList.add("d-none");
-
-            // Fetch details to populate form
             fetchMethod(`${currentUrl}/challenges/admin/${id}`, (status, data) => {
                 if (status === 200 && Array.isArray(data) && data.length > 0) {
                     const item = data[0]; 
@@ -142,12 +188,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("edit-points").value = item.points || 0;
                     editModal.show();
                 } else {
-                    alert("ERROR FETCHING DETAILS OR ID NOT FOUND.");
+                    showAlert("ERROR FETCHING DETAILS OR ID NOT FOUND.", "ERROR");
                 }
             }, "GET", null, token);
         };
 
-        // --- SAVE EDITED CHALLENGE ---
         const saveBtn = document.getElementById("save-challenge-btn");
         if (saveBtn) {
             saveBtn.addEventListener("click", () => {
@@ -155,7 +200,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 const desc = document.getElementById("edit-desc").value.trim();
                 const pts = document.getElementById("edit-points").value.trim();
 
-                // Validate Edit Form
                 if (!desc || !pts) {
                     showWarning("editWarningCard", "editWarningText", "FIELDS CANNOT BE EMPTY");
                     return;
@@ -163,7 +207,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
                     if (status === 200) {
-                        alert("UPDATE SUCCESSFUL");
+                        showAlert("UPDATE SUCCESSFUL", "SUCCESS");
                         editModal.hide();
                         loadChallenges();
                     } else {
@@ -184,7 +228,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     const myRole = currentUser.role;
                     const myId = currentUser.user_id;
 
-                    // Filter users based on role
                     const visibleUsers = data.filter(u => {
                         if (myRole === 'admin' && u.role === 'rootadmin') return false;
                         return true;
@@ -201,21 +244,25 @@ document.addEventListener("DOMContentLoaded", function () {
                         if (isMe) { canEdit = false; canDelete = false; }
                         if (myRole === 'admin' && (targetIsAdmin || targetIsRoot)) { canEdit = false; canDelete = false; }
                         
+                        // --- ROLE COLUMN ---
                         let roleHtml = '';
                         if (canEdit) {
                             roleHtml = `
-                                <select class="form-select form-select-sm bg-dark text-white border-secondary role-select" data-id="${u.user_id}">
-                                    <option value="user" ${u.role === 'user' ? 'selected' : ''}>USER</option>
-                                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>ADMIN</option>
-                                    ${myRole === 'rootadmin' ? `<option value="rootadmin" ${u.role === 'rootadmin' ? 'selected' : ''}>ROOT</option>` : ''}
-                                </select>
+                                <div class="input-group input-group-sm" style="min-width: 130px;">
+                                    <select class="form-select bg-dark text-white border-secondary role-select" data-id="${u.user_id}">
+                                        <option value="user" ${u.role === 'user' ? 'selected' : ''}>USER</option>
+                                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>ADMIN</option>
+                                        ${myRole === 'rootadmin' ? `<option value="rootadmin" ${u.role === 'rootadmin' ? 'selected' : ''}>ROOT</option>` : ''}
+                                    </select>
+                                    <button class="btn btn-outline-warning role-save-btn" data-id="${u.user_id}">✓</button>
+                                </div>
                             `;
                         } else {
                             const badgeColor = u.role === 'rootadmin' ? 'bg-danger' : (u.role === 'admin' ? 'bg-warning text-dark' : 'bg-secondary');
                             roleHtml = `<span class="badge ${badgeColor}">${u.role.toUpperCase()}</span>`;
                         }
 
-                        // NEW: Points Column Logic (Editable Input)
+                        // --- POINTS COLUMN ---
                         let pointsHtml = `<span class="text-cyber">${u.points}</span>`;
                         if (canEdit) {
                             pointsHtml = `
@@ -226,6 +273,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             `;
                         }
 
+                        // --- ACTIONS COLUMN (FIXED: FLEXBOX SIDE-BY-SIDE) ---
                         return `
                         <tr>
                             <td>${u.user_id}</td>
@@ -233,10 +281,11 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td>${u.email}</td>
                             <td>${roleHtml}</td>
                             <td>${pointsHtml}</td>
-                            <td class="text-end">
-                                ${canEdit ? `<button class="btn btn-sm btn-outline-warning me-1 role-save-btn" data-id="${u.user_id}">ROLE</button>` : ''}
-                                <button class="btn btn-sm btn-outline-primary me-1 inv-view-btn" data-id="${u.user_id}" data-name="${u.username}">INV</button>
-                                ${canDelete ? `<button class="btn btn-sm btn-outline-danger delete-user-btn" data-id="${u.user_id}">DEL</button>` : ''}
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button class="btn btn-sm btn-outline-primary inv-view-btn" data-id="${u.user_id}" data-name="${u.username}">INV</button>
+                                    ${canDelete ? `<button class="btn btn-sm btn-outline-danger delete-user-btn" data-id="${u.user_id}">DEL</button>` : ''}
+                                </div>
                             </td>
                         </tr>
                     `}).join('');
@@ -245,6 +294,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.querySelectorAll('.delete-user-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => deleteUser(e.target.getAttribute('data-id')));
                     });
+                    
                     document.querySelectorAll('.role-save-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => {
                             const uid = e.target.getAttribute('data-id');
@@ -252,11 +302,11 @@ document.addEventListener("DOMContentLoaded", function () {
                             updateUserRole(uid, newRole);
                         });
                     });
+
                     document.querySelectorAll('.inv-view-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => viewInventory(e.target.getAttribute('data-id'), e.target.getAttribute('data-name')));
                     });
 
-                    // NEW: Listener for Points Save Button
                     document.querySelectorAll('.points-save-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => {
                             const uid = e.target.getAttribute('data-id');
@@ -272,41 +322,41 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
         const deleteUser = (id) => {
-            if (!confirm("WARNING: DELETE USER PERMANENTLY? THIS CANNOT BE UNDONE.")) return;
-            fetchMethod(`${currentUrl}/users/${id}`, (status, data) => {
-                if (status === 204 || status === 200) {
-                    alert("USER DELETED.");
-                    loadUsers();
-                } else {
-                    alert("ERROR: " + (data.message || "FAILED"));
-                }
-            }, "DELETE", null, token);
+            showConfirm("WARNING: DELETE USER PERMANENTLY? THIS CANNOT BE UNDONE.", () => {
+                fetchMethod(`${currentUrl}/users/${id}`, (status, data) => {
+                    if (status === 204 || status === 200) {
+                        showAlert("USER DELETED.", "ADMIN CONSOLE");
+                        loadUsers();
+                    } else {
+                        showAlert("ERROR: " + (data.message || "FAILED"), "ERROR");
+                    }
+                }, "DELETE", null, token);
+            });
         };
 
         const updateUserRole = (id, role) => {
             fetchMethod(`${currentUrl}/users/${id}/role`, (status, data) => {
                 if (status === 200) {
-                    alert("ROLE UPDATED SUCCESSFULLY.");
+                    showAlert("ROLE UPDATED SUCCESSFULLY.", "ADMIN CONSOLE");
                     loadUsers(); 
                 } else {
-                    alert("ERROR: " + (data.message || "FAILED"));
+                    showAlert("ERROR: " + (data.message || "FAILED"), "ERROR");
                 }
             }, "PUT", { role: role }, token);
         };
 
-        // NEW: Function to call the API for Points
         const updateUserPoints = (id, points) => {
             fetchMethod(`${currentUrl}/users/${id}/points`, (status, data) => {
                 if (status === 200) {
-                    alert("POINTS UPDATED SUCCESSFULLY.");
+                    showAlert("POINTS UPDATED SUCCESSFULLY.", "ADMIN CONSOLE");
                     loadUsers(); 
                 } else {
-                    alert("ERROR: " + (data.message || "FAILED"));
+                    showAlert("ERROR: " + (data.message || "FAILED"), "ERROR");
                 }
             }, "PUT", { points: points }, token);
         };
 
-        // --- UPDATED INVENTORY LOGIC (CENTERED) ---
+        // --- INVENTORY LOGIC ---
         const viewInventory = (id, username) => {
             document.getElementById("inv-modal-title").innerText = `INVENTORY: ${username.toUpperCase()}`;
             const container = document.getElementById("admin-inventory-grid");
@@ -314,49 +364,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
             fetchMethod(`${currentUrl}/users/${id}/inventory`, (status, data) => {
                 if (status === 200 && Array.isArray(data)) {
-                    // Force the grid to center its columns
                     container.className = "row g-3 justify-content-center"; 
 
                     if (data.length === 0) {
                         container.innerHTML = `<p class="text-muted w-100 text-center">EMPTY INVENTORY</p>`;
                     } else {
-                        // Render Inventory Items Centered
                         container.innerHTML = data.map(item => `
                             <div class="col-md-6"> 
                                 <div class="border border-secondary p-3 text-center mb-2 h-100 d-flex flex-column align-items-center justify-content-center">
                                     <p class="text-white fw-bold mb-3">${item.name}</p>
-                                    
                                     <div class="input-group input-group-sm mb-3" style="max-width: 250px;"> <span class="input-group-text bg-dark text-secondary border-secondary">QTY</span>
-                                        <input type="number" 
-                                               id="qty-${id}-${item.item_id}" 
-                                               class="form-control bg-dark text-white text-center border-secondary" 
-                                               value="${item.quantity}" 
-                                               min="0">
-                                        <button class="btn btn-success update-btn border-success" 
-                                                data-uid="${id}" 
-                                                data-iid="${item.item_id}">
-                                            SAVE
-                                        </button>
+                                        <input type="number" id="qty-${id}-${item.item_id}" class="form-control bg-dark text-white text-center border-secondary" value="${item.quantity}" min="0">
+                                        <button class="btn btn-success update-btn border-success" data-uid="${id}" data-iid="${item.item_id}">SAVE</button>
                                     </div>
-
-                                    <button class="btn btn-sm btn-outline-danger w-100 del-item-btn mt-auto" 
-                                            style="font-size:10px; max-width: 250px;" 
-                                            data-uid="${id}" 
-                                            data-iid="${item.item_id}">
-                                        DELETE ITEM
-                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger w-100 del-item-btn mt-auto" style="font-size:10px; max-width: 250px;" data-uid="${id}" data-iid="${item.item_id}">DELETE ITEM</button>
                                 </div>
                             </div>
                         `).join('');
                         
-                        // Attach Delete Listeners
                         document.querySelectorAll('.del-item-btn').forEach(btn => {
                             btn.addEventListener('click', (e) => {
                                 removeItem(e.target.getAttribute('data-uid'), e.target.getAttribute('data-iid'));
                             });
                         });
 
-                        // Attach Update Listeners
                         document.querySelectorAll('.update-btn').forEach(btn => {
                             btn.addEventListener('click', (e) => {
                                 const uid = e.target.getAttribute('data-uid');
@@ -374,33 +405,30 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
-        // --- UPDATE QUANTITY FUNCTION ---
         const updateItemQty = (userId, itemId, quantity) => {
             const data = { quantity: quantity };
-
             fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, response) => {
                 if (status === 200) {
-                    alert("QUANTITY UPDATED!");
-                    // Refresh the modal to reflect changes
+                    showAlert("QUANTITY UPDATED!", "SUCCESS");
                     const title = document.getElementById("inv-modal-title").innerText.replace("INVENTORY: ", "");
                     viewInventory(userId, title);
                 } else {
-                    alert("Error: " + (response.message || "Update Failed"));
+                    showAlert("Error: " + (response.message || "Update Failed"), "ERROR");
                 }
             }, "PUT", data, token);
         };
 
-        // --- REMOVE ITEM FUNCTION ---
         const removeItem = (userId, itemId) => {
-            if(!confirm("REMOVE ITEM FROM USER INVENTORY?")) return;
-            fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, data) => {
-                if (status === 204 || status === 200) {
-                    const title = document.getElementById("inv-modal-title").innerText.replace("INVENTORY: ", "");
-                    viewInventory(userId, title); 
-                } else {
-                    alert("ERROR REMOVING ITEM");
-                }
-            }, "DELETE", null, token);
+            showConfirm("REMOVE ITEM FROM USER INVENTORY?", () => {
+                fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, data) => {
+                    if (status === 204 || status === 200) {
+                        const title = document.getElementById("inv-modal-title").innerText.replace("INVENTORY: ", "");
+                        viewInventory(userId, title); 
+                    } else {
+                        showAlert("ERROR REMOVING ITEM", "ERROR");
+                    }
+                }, "DELETE", null, token);
+            });
         };
 
         loadChallenges();

@@ -1,13 +1,38 @@
-// public/js/index.js
-
 document.addEventListener("DOMContentLoaded", function () {
     const leaderboardBody = document.getElementById("leaderboard-body");
     const claimBtn = document.getElementById("claimRewardBtn"); 
     const token = localStorage.getItem("token"); 
     let currentUserId = null; 
-    
-    // NEW: Track eligibility instead of hiding button
     let isEligible = false; 
+
+    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
 
     // --- CHECK FOR TUTORIAL FLAG ---
     if (localStorage.getItem("needs_tutorial") === "true") {
@@ -58,9 +83,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 leaderboardBody.innerHTML += row;
             });
 
-            // REMOVED: The block that removed 'd-none' is no longer needed
-            // Button is always visible now.
-
         } else {
             leaderboardBody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">CRITICAL ERROR: FAILED TO LOAD</td></tr>`;
         }
@@ -93,19 +115,20 @@ document.addEventListener("DOMContentLoaded", function () {
         claimBtn.addEventListener("click", () => {
             // NEW: Security Check
             if (!isEligible) {
-                alert("ACCESS DENIED: YOU MUST RANK IN THE TOP 3 TO CLAIM REWARDS.");
+                showAlert("ACCESS DENIED: YOU MUST RANK IN THE TOP 3 TO CLAIM REWARDS.", "SYSTEM WARNING");
                 return;
             }
 
             fetchMethod(`${currentUrl}/users/claim`, (status, response) => {
                 if (status === 200) {
-                    alert(`REWARD CLAIMED! YOU RECEIVED ITEM ID: ${response.item_id}`);
-                    // Optionally hide it after claiming to prevent spam
-                    // claimBtn.classList.add("d-none"); 
+                    // REPLACED ALERT
+                    showAlert(`REWARD CLAIMED! YOU RECEIVED ITEM ID: ${response.item_id}`, "REWARD GRANTED");
                 } else if (status === 409) {
-                    alert("ALREADY CLAIMED TODAY! COME BACK TOMORROW.");
+                    // REPLACED ALERT
+                    showAlert("ALREADY CLAIMED TODAY! COME BACK TOMORROW.", "ALREADY CLAIMED");
                 } else {
-                    alert("ERROR: " + (response.message || "COULD NOT CLAIM"));
+                    // REPLACED ALERT
+                    showAlert("ERROR: " + (response.message || "COULD NOT CLAIM"), "ERROR");
                 }
             }, "PUT", null, token);
         });
@@ -183,14 +206,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const data = { creature_id: creatureId };
         fetchMethod(`${currentUrl}/creature/start`, (status, response) => {
             if (status === 201) {
-                alert("COMPANION ACQUIRED! WELCOME TO THE JOURNEY.");
+                // REPLACED ALERT
+                showAlert("COMPANION ACQUIRED! WELCOME TO THE JOURNEY.", "SUCCESS");
                 
-                // --- SET TUTORIAL FLAG ---
-                localStorage.setItem("needs_tutorial", "true");
-                
-                window.location.reload(); 
+                // Wait for modal close before reload (optional, but smoother)
+                const modalEl = document.getElementById('localAlertModal');
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    localStorage.setItem("needs_tutorial", "true");
+                    window.location.reload(); 
+                }, { once: true });
+
             } else {
-                alert("ERROR: " + (response.message || "COULD NOT SELECT STARTER"));
+                showAlert("ERROR: " + (response.message || "COULD NOT SELECT STARTER"), "ERROR");
             }
         }, "POST", data, token);
     };

@@ -1,22 +1,74 @@
-// public/js/userProfile.js
-
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
-
-    // 1. Redirect to login if no token is found
-    if (!token) {
-        window.location.href = "loginUser.html";
-        return;
-    }
+    if (!token) { window.location.href = "loginUser.html"; return; }
 
     const warningCard = document.getElementById("warningCard");
     const warningText = document.getElementById("warningText");
-    
-    // Pagination variables
     let allLogs = []; 
     let visibleCount = 13; 
 
-    // 2. Fetch User Data (Stats, Role & Profile Pic)
+    // --- CUSTOM POPUP LOGIC (Includes Confirmation) ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="localConfirmModal" tabindex="-1" style="z-index: 10001;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-danger rounded-0">
+                        <div class="modal-header border-bottom border-danger">
+                            <h5 class="modal-title text-danger" id="localConfirmTitle">CONFIRM ACTION</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localConfirmBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-danger justify-content-center">
+                            <button type="button" class="btn-pixel btn-secondary me-3" data-bs-dismiss="modal">CANCEL</button>
+                            <button type="button" class="btn-pixel btn-red" id="localConfirmYesBtn">PROCEED</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
+
+    const showConfirm = (msg, onConfirm) => {
+        document.getElementById('localConfirmBody').innerText = msg.toUpperCase();
+        const yesBtn = document.getElementById('localConfirmYesBtn');
+        
+        // Remove old listeners by cloning
+        const newBtn = yesBtn.cloneNode(true);
+        yesBtn.parentNode.replaceChild(newBtn, yesBtn);
+        
+        const modal = new bootstrap.Modal(document.getElementById('localConfirmModal'));
+        modal.show();
+
+        newBtn.addEventListener('click', () => {
+            modal.hide();
+            if (onConfirm) onConfirm();
+        });
+    };
+
+    // --- MAIN LOGIC ---
     const loadUserData = () => {
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
             if (status === 200 && data.user) {
@@ -24,15 +76,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 const displayUser = document.getElementById("display-username");
                 const displayPoints = document.getElementById("display-points");
                 const editUsernameInput = document.getElementById("edit-username");
-                
-                // Get the profile image element
                 const profilePic = document.getElementById("profile-pic-display");
 
                 if (displayUser) displayUser.innerText = user.username.toUpperCase();
                 if (displayPoints) displayPoints.innerText = `${user.points ?? 0} PTS`;
                 if (editUsernameInput) editUsernameInput.value = user.username;
                 
-                // Set the profile picture source (default to 1)
                 if (profilePic) {
                     const iconId = user.profile_pic || 1; 
                     profilePic.src = `images/pfp_${iconId}.png`;
@@ -44,7 +93,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 3. Load Active Creature Progress (Updated for Max Stage Logic)
     const loadActiveCreature = (userId) => {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
@@ -69,7 +117,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                 }
 
-                // SWITCH LOGIC: If Stage < 3, show Evolve. If Stage >= 3, show Next Companion.
                 if (creature.stage < 3) {
                     if (evoControls) evoControls.classList.remove("d-none");
                     if (nextControls) nextControls.classList.add("d-none");
@@ -86,7 +133,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 4. Pagination Rendering Logic
     const renderLogs = () => {
         const tableBody = document.getElementById("completion-log-body");
         const loadMoreBtnContainer = document.getElementById("load-more-container");
@@ -126,7 +172,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
-    // 5. Fetch Completion Logs 
     const loadCompletionLogs = () => {
         fetchMethod(`${currentUrl}/users/me/completions`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
@@ -136,7 +181,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 6. Update Username
     const updateProfileBtn = document.getElementById("update-profile-btn");
     if (updateProfileBtn) {
         updateProfileBtn.addEventListener("click", function() {
@@ -175,7 +219,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 7. Handle Evolution Trigger
     const evolveBtn = document.getElementById("evolve-btn");
     if (evolveBtn) {
         evolveBtn.addEventListener("click", function() {
@@ -195,7 +238,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 8. Update Security Key (Password)
     const updatePasswordBtn = document.getElementById("update-password-btn");
     if (updatePasswordBtn) {
         updatePasswordBtn.addEventListener("click", function() {
@@ -232,9 +274,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             fetchMethod(`${currentUrl}/users/me/password`, function(status, response) {
                 if (status === 200) {
-                    alert("PASSWORD UPDATED. PLEASE RE-AUTHENTICATE.");
-                    localStorage.removeItem("token");
-                    window.location.href = "loginUser.html";
+                    // REPLACED ALERT WITH CUSTOM POPUP
+                    showAlert("PASSWORD UPDATED. PLEASE RE-AUTHENTICATE.", "SECURITY UPDATE");
+                    setTimeout(() => {
+                        localStorage.removeItem("token");
+                        window.location.href = "loginUser.html";
+                    }, 2000);
                 } else {
                     if (warningCard && warningText) {
                         warningCard.classList.remove("d-none");
@@ -245,7 +290,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 9. Handle "Choose Next Companion" Logic
     const nextCompanionBtn = document.getElementById("next-companion-btn");
     if (nextCompanionBtn) {
         nextCompanionBtn.addEventListener("click", function() {
@@ -260,7 +304,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         creatures.forEach((creature, index) => {
                             const imgSrc = `images/${creature.name.toLowerCase()}_1.png`;
                             const activeClass = index === 0 ? "active" : "";
-                            
                             const slideHtml = `
                                 <div class="carousel-item ${activeClass}">
                                     <div class="d-flex flex-column align-items-center justify-content-center py-4">
@@ -290,14 +333,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         const starterModalEl = document.getElementById('starterModal');
                         if (starterModalEl) {
-                            const starterModal = new bootstrap.Modal(starterModalEl);
-                            starterModal.show();
+                            new bootstrap.Modal(starterModalEl).show();
                         }
 
                         document.querySelectorAll(".choose-next-btn").forEach(btn => {
                             btn.addEventListener("click", function() {
                                 const creatureId = this.getAttribute("data-id");
-                                confirmNextCompanion(creatureId);
+                                // REPLACED CONFIRM
+                                showConfirm("ARE YOU SURE YOU WANT THIS COMPANION?", () => {
+                                    confirmNextCompanion(creatureId);
+                                });
                             });
                         });
                     }
@@ -312,8 +357,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         fetchMethod(`${currentUrl}/creature/new`, (status, response) => {
             if (status === 201) {
-                alert("NEW COMPANION CHOSEN! GOOD LUCK.");
-                window.location.reload();
+                // REPLACED ALERT WITH CUSTOM POPUP
+                showAlert("NEW COMPANION CHOSEN! GOOD LUCK.", "JOURNEY BEGINS");
+                setTimeout(() => window.location.reload(), 1500);
             } else {
                 if (modalError) {
                     modalError.innerText = (response.message || "FAILED TO CHOOSE NEW COMPANION").toUpperCase();
@@ -323,7 +369,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "POST", data, token);
     };
 
-    // 10. Pagination (Load More)
     const loadMoreBtn = document.getElementById("load-more-btn");
     if (loadMoreBtn) {
         loadMoreBtn.addEventListener("click", function() {
@@ -332,14 +377,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 11. Handle Profile Picture Selection
     const changePfpBtn = document.getElementById("change-pfp-btn");
     if (changePfpBtn) {
         changePfpBtn.addEventListener("click", function() {
             const pfpModalEl = document.getElementById('pfpModal');
             if (pfpModalEl) {
-                const pfpModal = new bootstrap.Modal(pfpModalEl);
-                pfpModal.show();
+                new bootstrap.Modal(pfpModalEl).show();
             }
         });
     }
@@ -364,32 +407,30 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // 12. Handle Delete Account (NEW)
     const deleteAccountBtn = document.getElementById("delete-account-btn");
     if (deleteAccountBtn) {
         deleteAccountBtn.addEventListener("click", function() {
-            // Confirm dialog to prevent accidental deletion
-            if (confirm("WARNING: ARE YOU SURE YOU WANT TO DELETE YOUR ACCOUNT PERMANENTLY? THIS ACTION CANNOT BE UNDONE.")) {
+            // REPLACED CONFIRM WITH CUSTOM POPUP
+            showConfirm("WARNING: DELETE ACCOUNT PERMANENTLY? THIS CANNOT BE UNDONE.", () => {
                 
-                // Call the DELETE /users/me endpoint
                 fetchMethod(`${currentUrl}/users/me`, (status, response) => {
                     if (status === 204 || status === 200) {
-                        alert("ACCOUNT DELETED. GOODBYE.");
-                        // Clear session and redirect to home
-                        localStorage.removeItem("token");
-                        window.location.href = "index.html";
+                        // REPLACED ALERT WITH CUSTOM POPUP
+                        showAlert("ACCOUNT DELETED. GOODBYE.", "SYSTEM");
+                        setTimeout(() => {
+                            localStorage.removeItem("token");
+                            window.location.href = "index.html";
+                        }, 2000);
                     } else {
-                        // Handle errors
                         if (warningCard && warningText) {
                             warningCard.classList.remove("d-none");
                             warningText.innerText = response.message || "FAILED TO DELETE ACCOUNT";
                         }
                     }
                 }, "DELETE", null, token);
-            }
+            });
         });
     }
 
-    // Initial Load
     loadUserData();
 });
