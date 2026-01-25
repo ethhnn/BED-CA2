@@ -1,4 +1,3 @@
-// public/js/challenges.js
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "loginUser.html"; return; }
@@ -6,6 +5,36 @@ document.addEventListener("DOMContentLoaded", function () {
     const listContainer = document.getElementById("challenge-list");
     const wallet = document.getElementById("user-wallet");
 
+    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
+
+    // --- MAIN LOGIC ---
     // Helper to fetch and update the point display
     const loadUserPoints = () => {
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
@@ -96,11 +125,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         fetchMethod(`${currentUrl}/challenges/${id}`, (status, response) => {
             if (status === 201) {
-                alert(`CHALLENGE LOGGED: ${details.toUpperCase()}`);
+                // REPLACED ALERT WITH CUSTOM POPUP
+                showAlert(`CHALLENGE LOGGED: ${details}`, "MISSION SUCCESS");
                 loadUserPoints();
                 loadChallenges(); 
             } else {
-                alert("ERROR: " + (response.message || "COULD NOT LOG COMPLETION").toUpperCase());
+                // REPLACED ALERT WITH CUSTOM POPUP
+                showAlert("ERROR: " + (response.message || "COULD NOT LOG COMPLETION"), "MISSION FAILED");
             }
         }, "POST", { details }, token);
     };
@@ -118,8 +149,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (data.length === 0) {
                     modalBody.innerHTML = '<p class="text-muted text-center mt-3">NO LOGS FOUND.</p>';
                 } else {
-                    // UPDATED: Added max-height and overflow-y: auto for scrolling
-                    // UPDATED: Changed text-muted to text-info for brighter details
                     modalBody.innerHTML = `
                         <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
                             ${data.map(item => `
