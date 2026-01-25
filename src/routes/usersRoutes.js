@@ -126,7 +126,13 @@ router.get("/me",
   userController.checkUserExists,//404
   userController.getUserById//200
 );
-
+router.put("/:user_id",  //not used
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,//404 
+  userController.checkIfUserExists,//409 & 400
+  userController.updateUserById//200
+);
 router.put("/me",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
