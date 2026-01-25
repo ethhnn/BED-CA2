@@ -22,25 +22,62 @@ document.addEventListener("DOMContentLoaded", function () {
     const replyInput = document.getElementById("modal-reply-input");
     const replyBtn = document.getElementById("modal-reply-btn");
 
+    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    const injectModals = () => {
+        if (!document.getElementById('localAlertModal')) {
+            const html = `
+            <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark border-3 border-secondary rounded-0">
+                        <div class="modal-header border-bottom border-secondary">
+                            <h5 class="modal-title text-cyber" id="localAlertTitle">SYSTEM MESSAGE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-white text-center py-4" id="localAlertBody" style="font-family: 'Courier New', monospace;"></div>
+                        <div class="modal-footer border-top border-secondary justify-content-center">
+                            <button type="button" class="btn-pixel btn-blue" data-bs-dismiss="modal">ACKNOWLEDGE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+    };
+    injectModals();
+
+    const showAlert = (msg, title = "SYSTEM MESSAGE") => {
+        document.getElementById('localAlertTitle').innerText = title.toUpperCase();
+        document.getElementById('localAlertBody').innerText = msg.toUpperCase();
+        new bootstrap.Modal(document.getElementById('localAlertModal')).show();
+    };
+
     // --- LOAD THREADS ---
     function loadThreads() {
         fetchMethod(`${currentUrl}/api/forum`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
                 if(data.length === 0) {
-                    // CHANGED: text-muted -> text-white
                     threadsContainer.innerHTML = '<p class="text-white text-center w-100">NO THREADS FOUND. BE THE FIRST.</p>';
                     return;
                 }
                 
-                // 1. Generate HTML (Removed onclick, added class 'thread-card')
+                // 1. Generate HTML
+                // Added styles to h5 to force wrapping in the list view
                 threadsContainer.innerHTML = data.map(t => `
                     <div class="col-12">
-                        <div class="profile-card p-3 d-flex flex-column hover-effect thread-card" data-id="${t.thread_id}" style="cursor:pointer; transition: 0.2s;">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="text-cyber mb-0">${t.title}</h5>
-                                <span class="badge bg-dark border border-secondary text-info">${t.reply_count} REPLIES</span>
+                        <div class="profile-card p-3 d-flex flex-column hover-effect thread-card" 
+                             data-id="${t.thread_id}" 
+                             style="cursor:pointer; transition: 0.2s; overflow: hidden;">
+                            
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h5 class="text-cyber mb-0" style="word-break: break-word; white-space: normal; line-height: 1.4; margin-right: 10px;">
+                                    ${t.title}
+                                </h5>
+                                <span class="badge bg-dark border border-secondary text-info flex-shrink-0" style="min-width: 80px;">
+                                    ${t.reply_count} REPLIES
+                                </span>
                             </div>
-                            <div class="d-flex justify-content-between align-items-end">
+                            
+                            <div class="d-flex justify-content-between align-items-end mt-2">
                                 <span class="text-white small">
                                     POSTED BY: <span class="text-white">${t.username.toUpperCase()}</span> • ${new Date(t.created_at).toLocaleDateString()}
                                 </span>
@@ -52,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `).join('');
 
-                // 2. Attach Event Listeners Manually (Fixes CSP issue)
+                // 2. Attach Event Listeners
                 document.querySelectorAll('.thread-card').forEach(card => {
                     card.addEventListener('click', function() {
                         const id = this.getAttribute('data-id');
@@ -89,13 +126,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // --- RENDER FUNCTION (OP + REPLIES) ---
     function renderDiscussion(data) {
+        // Enforce word break on the Modal Title
+        modalTitle.style.wordBreak = "break-word";
+        modalTitle.style.whiteSpace = "normal";
         modalTitle.innerText = data.title.toUpperCase();
+        
         modalMeta.innerHTML = `HOST: <span class="text-white">${data.username.toUpperCase()}</span> | DATE: ${new Date(data.created_at).toLocaleString()}`;
 
         // 1. Original Post
+        // Added overflow-wrap and word-break to the main content container
         let html = `
-            <div class="mb-4 pb-3 border-bottom border-secondary">
-                <p class="text-white lead" style="white-space: pre-wrap; font-size: 14px;">${data.content}</p>
+            <div class="mb-4 pb-3 border-bottom border-secondary" style="overflow-wrap: anywhere; word-break: break-word;">
+                <p class="text-white lead" style="white-space: pre-wrap; font-size: 14px; margin-bottom: 0;">${data.content}</p>
             </div>
             <h6 class="text-cyber mb-3 small">TRANSMISSION LOGS:</h6>
         `;
@@ -104,7 +146,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (data.replies && data.replies.length > 0) {
             html += `<div class="d-flex flex-column gap-3">`;
             html += data.replies.map(r => `
-                <div class="p-3 border border-secondary bg-dark" style="border-radius: 4px;">
+                <div class="p-3 border border-secondary bg-dark" style="border-radius: 4px; overflow-wrap: anywhere; word-break: break-word;">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-info small fw-bold">${r.username.toUpperCase()}</span>
                         <span class="text-white small" style="font-size: 9px;">${new Date(r.created_at).toLocaleString()}</span>
@@ -114,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
             `).join('');
             html += `</div>`;
         } else {
-            // CHANGED: text-muted -> text-white
             html += '<p class="text-white small fst-italic text-center">NO REPLIES YET. BE THE FIRST.</p>';
         }
 
@@ -131,7 +172,10 @@ document.addEventListener("DOMContentLoaded", function () {
         replyBtn.addEventListener("click", () => {
             const content = replyInput.value.trim();
             
-            if(!content) return alert("CANNOT SEND EMPTY TRANSMISSION");
+            if(!content) {
+                showAlert("CANNOT SEND EMPTY TRANSMISSION", "INPUT ERROR");
+                return;
+            }
 
             // Disable button briefly
             replyBtn.disabled = true;
@@ -152,7 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     // Also refresh the background list
                     loadThreads();
                 } else {
-                    alert("ERROR: " + (data.message || "REPLY FAILED"));
+                    showAlert("ERROR: " + (data.message || "REPLY FAILED"), "ERROR");
                 }
             }, "POST", { content }, token);
         });
@@ -165,13 +209,16 @@ document.addEventListener("DOMContentLoaded", function () {
             const title = document.getElementById("new-thread-title").value;
             const content = document.getElementById("new-thread-content").value;
 
-            if(!title || !content) return alert("PLEASE FILL ALL FIELDS");
+            if(!title || !content) {
+                showAlert("PLEASE FILL ALL FIELDS", "INPUT ERROR");
+                return;
+            }
 
             fetchMethod(`${currentUrl}/api/forum`, (status, data) => {
                 if (status === 201) {
                     location.reload();
                 } else {
-                    alert("ERROR: " + (data.message || "CREATE FAILED"));
+                    showAlert("ERROR: " + (data.message || "CREATE FAILED"), "ERROR");
                 }
             }, "POST", { title, content }, token);
         });

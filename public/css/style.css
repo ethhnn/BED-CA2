@@ -1,13 +1,19 @@
-/* Import Pixel Font */
+/* =========================================
+   1. IMPORTS & FONTS
+   ========================================= */
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-/* Update your public/css/style.css */
+
+/* =========================================
+   2. GLOBAL BASE & RESET
+   ========================================= */
 html {
     scroll-behavior: smooth;
 }
+
 body {
     background-color: var(--background-dark);
     color: var(--text-main);
-    font-family: 'Press Start 2P', cursive; /* */
+    font-family: 'Press Start 2P', cursive;
     font-size: 12px;
     margin: 0;
     display: flex;
@@ -16,23 +22,12 @@ body {
     line-height: 1.8;
     animation: pageFadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-@keyframes pageFadeIn {
-    from { 
-        opacity: 0; 
-        transform: translateY(15px); /* Slide up slightly */
-    }
-    to { 
-        opacity: 1; 
-        transform: translateY(0); 
-    }
-}
-
 
 body.fade-out {
     opacity: 0;
-    transform: translateY(-15px); /* Slide up and out */
+    transform: translateY(-15px);
     transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
-    pointer-events: none; /* Prevent clicking anything else while fading */
+    pointer-events: none;
 }
 
 /* 8-bit Scanline Effect Overlay */
@@ -42,35 +37,118 @@ body::after {
     top: 0; left: 0; bottom: 0; right: 0;
     background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
                 linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
-    z-index: 999;
     background-size: 100% 4px, 3px 100%;
     pointer-events: none;
+    z-index: -1 !important; /* Kept behind content */
 }
 
-/* Fixed Navbar - Always at the top of the viewport */
+/* =========================================
+   3. ANIMATIONS
+   ========================================= */
+@keyframes pageFadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+@keyframes drift {
+    from { left: 110%; }
+    to { left: -150px; }
+}
+
+@keyframes pixel-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes shop-item-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
+}
+
+@keyframes inventory-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes modal-pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   4. MAIN LAYOUT (Navbar, Footer, Main)
+   ========================================= */
 .navbar {
-    position: fixed !important; /* Forces it to stay at the top */
-    top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 2000; /* Keeps it above the hero section and scanlines */
+    position: fixed !important;
+    top: 0; left: 0; width: 100%;
+    z-index: 2000;
     background-color: var(--navbar-bg) !important;
     padding: 10px 0;
 }
-/* Main Content Spacing */
+
+.navbar.sticky-top {
+    border-bottom: 4px solid var(--cyber-blue);
+}
+
+.navbar-brand {
+    font-family: 'Press Start 2P', cursive;
+    color: #ffffff !important;
+    text-shadow: 2px 2px 0px #000000;
+    font-size: 1.2rem;
+}
+
 main {
-    flex: 1; /* Pushes footer down */
+    flex: 1;
     display: flex;
     align-items: center;
     padding: 4rem 0;
 }
 
-.description-column {
-    padding-right: 5rem; /* Further apart from leaderboard */
+footer {
+    background-color: var(--background-dark);
+    border-top: 4px solid var(--border-color);
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--text-muted);
 }
 
-/* 8-bit Buttons */
-.btn-pixel {
+/* Layout Overrides */
+body:not(.dex-page) main.container.py-5.mt-5,
+.top-aligned-main {
+    display: block !important;
+    align-items: flex-start !important;
+    padding-top: 8rem !important;
+}
+
+.dex-page main {
+    display: block;
+    align-items: initial;
+    padding: 6.5rem 0 3rem;
+}
+
+/* =========================================
+   5. UI COMPONENTS
+   ========================================= */
+
+/* --- Buttons --- */
+.btn-pixel,
+.tutorial-next-btn {
     background-color: var(--background-dark);
     border: 4px solid var(--text-main);
     color: var(--text-main);
@@ -78,7 +156,10 @@ main {
     text-decoration: none;
     box-shadow: 4px 4px 0px var(--border-color);
     display: inline-block;
+    font-family: 'Press Start 2P', cursive;
     font-size: 10px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s, background-color 0.2s, color 0.2s;
 }
 
 .btn-pixel:hover {
@@ -88,224 +169,101 @@ main {
     color: var(--cyber-blue);
 }
 
-/* Force the card and table to stay dark */
-/* STABILIZE THE RIGHT COLUMN */
+/* Specific override for tutorial button style */
+.tutorial-next-btn {
+    background-color: var(--cyber-blue);
+    color: #000;
+    border: 2px solid #fff;
+    width: 100%;
+    margin-top: 15px;
+    padding: 8px;
+    box-shadow: none;
+}
+
+.tutorial-next-btn:hover {
+    background-color: #fff;
+    color: #000;
+}
+
+/* --- Inputs & Forms --- */
+/* Consolidating all input styles */
+input.form-control,
+.pixel-input,
+#new-thread-title,
+#new-thread-content,
+#modal-reply-input,
+#edit-username.pixel-input {
+    color: #ffffff !important;
+    background-color: #000000 !important;
+    caret-color: #ffffff !important;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    border: 3px solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 2px 2px 0px #000;
+}
+
+/* Focus States */
+input.form-control:focus,
+.pixel-input:focus,
+#new-thread-title:focus,
+#new-thread-content:focus,
+#modal-reply-input:focus {
+    color: #ffffff !important;
+    background-color: #111111 !important;
+    border-color: var(--cyber-blue) !important;
+    box-shadow: 0 0 8px var(--cyber-blue); /* Some had 5px, normalized to 8px for glow */
+}
+
+/* Placeholders */
+input::placeholder,
+#new-thread-title::placeholder,
+#new-thread-content::placeholder,
+#modal-reply-input::placeholder {
+    color: #ffffff !important;
+    opacity: 0.7 !important;
+    text-shadow: none !important;
+}
+
+/* Autofill Fix */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff !important;
+    -webkit-box-shadow: 0 0 0px 1000px #000 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Labels */
+.form-label,
+.profile-card label.small {
+    color: var(--text-main) !important;
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000;
+}
+
+/* --- Cards --- */
+.profile-card, 
 .leaderboard-card {
     width: 100% !important;
     max-width: 100%;
     margin: 0;
-    border: 4px solid var(--retro-blue);
     background-color: var(--container-bg) !important;
-}
-
-.leaderboard-row {
-    background-color: var(--container-bg); /* Match the card background */
-}
-
-/* Ensure the alternate scanline effect doesn't make it look solid white */
-.leaderboard-row td {
-    background-color: transparent;
-    border-bottom: 2px solid var(--border-color);
-    font-size: 10px;
-    padding: 1rem 0.5rem;
-}
-
-.table {
-    background-color: transparent !important;
-    width: 100%;
-    border-collapse: collapse;
-    color: var(--text-main);
-}
-
-.table th {
-    background-color: var(--retro-blue);
-    color: var(--background-dark);
-    padding: 1rem;
-    text-transform: uppercase;
-}
-
-.table td {
-    padding: 1rem;
-    border-bottom: 2px solid var(--border-color);
-}
-
-/* Update your logo text to white */
-.navbar-brand {
-    font-family: 'Press Start 2P', cursive;
-    color: #ffffff !important; /* Forces the logo text to be white */
-    text-shadow: 2px 2px 0px #000000; /* Optional: adds a black shadow for readability */
-    font-size: 1.2rem;
-}
-
-.pts-glow {
-    color: var(--cyber-blue) !important;
-    font-weight: bold;
-    /* Adding a subtle text-shadow helps pop against scanlines */
-    text-shadow: 2px 2px 0px #000; 
-    opacity: 1 !important;
-}
-
-.leaderboard-row .rank-col {
-    color: #ffffff;
-}
-
-/* Rank 1: Gold */
-.leaderboard-row:nth-child(1) .rank-col {
-    color: #ffcc00; /* Gold */
-    text-shadow: 0 0 5px #ffcc00;
-}
-
-/* Rank 2: Silver */
-.leaderboard-row:nth-child(2) .rank-col {
-    color: #c0c0c0; /* Silver */
-}
-
-/* Rank 3: Bronze */
-.leaderboard-row:nth-child(3) .rank-col {
-    color: #cd7f32; /* Bronze */
-}
-/* Update the hero-landing container */
-.hero-landing {
-    height: 100vh;
-    width: 100%;
-    background: linear-gradient(180deg, 
-                var(--hero-bg-bottom) 0%, 
-                var(--hero-bg-mid) 50%, 
-                var(--background-dark) 100%);
-    display: flex;
-    justify-content: center;
-    /* CHANGE THIS from center to flex-start to move content to the top */
-    align-items: flex-start; 
-    position: relative;
-    overflow: hidden;
-}
-
-/* Update the image itself */
-.launch-title-img {
-    /* Set width to make it bigger as requested */
-    max-width: 85%; 
-    height: auto;
-    image-rendering: pixelated; 
-    filter: drop-shadow(0 0 15px var(--cyber-blue));
-    animation: float 4s ease-in-out infinite;
-    /* ADD a negative margin to pull it up even further if needed */
-    margin-top: 300px; 
-    z-index:2;
-}
-/* Hover Effect: Intense glow and slight lift */
-.launch-title-img:hover {
-    filter: drop-shadow(0 0 25px var(--cyber-blue)) brightness(1.2);
-    transform: translateY(-10px) scale(1.02);
-}
-
-/* Ensure container centers the scaled image */
-.hero-content {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-/* Cloud Container - sits behind the title image */
-.clouds-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    pointer-events: none;
-
-}
-.cloud {
-    position: absolute;
-    /* You MUST define a width and height for the image to appear inside the div */
-    width: 200px;  /* Adjust based on your cloud.png size */
-    height: 120px; /* Adjust based on your cloud.png size */
-    
-    background-image: url('../images/cloud.png');
-    background-size: contain;
-    background-repeat: no-repeat;
-    
-    image-rendering: pixelated; 
-    opacity: 0.7; 
-    
-    /* Ensure z-index is lower than your title but higher than the background */
-    z-index: 0; 
-    animation: drift linear infinite;
-}
-
-/* Individual Cloud Settings */
-.cloud-1 { top: 10%; animation-duration: 25s; transform: scale(1.5); }
-.cloud-2 { top: 30%; animation-duration: 40s; animation-delay: -5s; transform: scale(1); }
-.cloud-3 { top: 55%; animation-duration: 35s; animation-delay: -15s; transform: scale(1.2); }
-
-/* Animation to move them from right to left */
-@keyframes drift {
-    from { left: 110%; } /* Start off-screen right */
-    to { left: -150px; } /* End off-screen left */
-}
-
-/* Centered Scroll Indicator */
-.scroll-indicator {
-    position: absolute;
-    bottom: 40px;
-    left: 47%; /* Center horizontally */
-    transform: translateX(-50%); /* Offset by half width to stay perfectly centered */
-    font-family: 'Press Start 2P', cursive;
-    color: var(--text-white);
-    font-size: 8px;
-    text-align: center;
-    animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-    40% {transform: translateY(-10px);}
-    60% {transform: translateY(-5px);}
-}
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-}
-/* Sticky Navbar Configuration */
-.navbar.sticky-top {
-    z-index: 1020;
-    background-color: var(--navbar-bg) !important;
-    border-bottom: 4px solid var(--cyber-blue);
-}
-
-/* High-Visibility Points */
-.pts-glow {
-    color: var(--cyber-blue) !important;
-    font-weight: bold;
-    text-shadow: 2px 2px 0px #000;
-    opacity: 1 !important; /* Fix for visibility issues against scanlines */
-}
-/* Styling the clickable player link */
-.player-link {
-    transition: color 0.2s;
-}
-
-.player-link:hover {
-    color: var(--cyber-blue);
-    text-shadow: 0 0 5px var(--cyber-blue);
-}
-
-.profile-card {
-    width: 100% !important; /* Allow Bootstrap to control width */
-    max-width: 100%;
-    margin: 0; /* Remove margin auto */
-    background-color: var(--container-bg);
     border: 4px solid var(--border-color);
     image-rendering: pixelated;
+    box-sizing: border-box;
+    min-width: unset !important;
 }
-/* Ensure the stats grid remains centered without the box */
-.stats-grid {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: transparent; /* Ensure no background */
+
+.leaderboard-card {
+    border-color: var(--retro-blue);
 }
+
+.profile-card #display-points {
+    text-shadow: 2px 2px 0px #000;
+}
+
+/* --- Alerts --- */
 .alert-danger {
     background-color: #f8d7da !important;
     border: 3px solid #f5c2c7 !important;
@@ -317,363 +275,312 @@ main {
     image-rendering: pixelated;
 }
 
-/* Ensure inputs match the retro theme */
-.pixel-input {
-    border: 3px solid var(--border-color) !important;
-    border-radius: 0 !important;
-    box-shadow: inset 2px 2px 0px #000;
+#warningCard {
+    position: relative;
+    z-index: 1000;
+    width: 100%;
+    display: block;
 }
 
-.pixel-input:focus {
-    border-color: var(--cyber-blue) !important;
-    box-shadow: 0 0 5px var(--cyber-blue);
-    background-color: #111 !important;
+#warningText {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
 }
 
-/* Fix for profile stats centering */
-.profile-card #display-points {
+/* =========================================
+   6. TEXT UTILITIES
+   ========================================= */
+.pts-glow {
+    color: var(--cyber-blue) !important;
+    font-weight: bold;
     text-shadow: 2px 2px 0px #000;
+    opacity: 1 !important;
 }
 
-/* Ensure the log table fills its space */
-.leaderboard-card .table-responsive {
-    background-color: var(--container-bg);
-}
-/* Prevents boxes from overlapping or resizing poorly */
-.profile-card, .leaderboard-card {
-    width: 100% !important;
-    min-width: unset !important; /* Removes the fixed 450px causing overflow */
-    box-sizing: border-box;
+.text-cyber {
+    color: var(--cyber-blue) !important;
+    text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
 }
 
-/* Forces the Log to keep its height even if empty */
-/* PREVENT OVERLAP */
-.min-log-height {
-    min-height: 550px; /* Keep it tall to match the profile side */
-    display: flex;
-    flex-direction: column;
+.player-link {
+    transition: color 0.2s;
+    text-decoration: none;
+    color: #ffffff !important;
 }
 
-/* Ensures text within logs doesn't force the table to grow sideways */
+.player-link:hover {
+    color: var(--cyber-blue);
+    text-shadow: 0 0 5px var(--cyber-blue);
+}
+
+/* Text Visibility Fixes (Dark Backgrounds) */
+.profile-card .text-muted, 
+.settings-box .text-muted,
+.dex-card-container .text-muted,
+.challenges-header p.text-muted,
+#active-creature-container .text-muted {
+    color: #bbbbbb !important; /* Consolidated bright gray */
+    opacity: 1 !important;
+    text-shadow: 1px 1px 0px #000;
+}
+
+/* Special case: White muted text */
+.stats-grid .text-muted {
+    color: #ffffff !important;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    font-size: 10px;
+}
+
+/* Special case: Matrix Green muted text */
+.creature-card-mini .text-muted {
+    color: #00ff41 !important;
+    text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+}
+
+/* =========================================
+   7. TABLES
+   ========================================= */
+.table {
+    background-color: transparent !important;
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-main);
+    table-layout: fixed;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 2px solid var(--border-color);
+    word-break: break-word;
+    font-size: 10px;
+}
+
 .table-responsive {
     width: 100%;
     overflow-x: hidden;
     flex-grow: 1;
 }
 
-/* Fix for warning card visibility */
-#warningText {
+/* Leaderboard Specifics */
+.leaderboard-card .table-responsive {
+    background-color: var(--container-bg);
+}
+
+.leaderboard-card .table thead th {
+    background-color: rgba(0, 0, 0, 0.2) !important;
+    color: var(--retro-blue) !important;
+    border-bottom: 2px solid var(--retro-blue) !important;
+    font-size: 9px;
+    padding: 12px;
+    text-transform: uppercase;
+}
+
+.leaderboard-row {
+    background-color: var(--container-bg);
+}
+
+.leaderboard-row:hover {
+    background-color: rgba(0, 212, 255, 0.05) !important;
+}
+
+.leaderboard-row td {
+    padding: 12px 10px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px dashed #333 !important;
+    background-color: transparent;
+}
+
+.leaderboard-row:last-child td {
+    border-bottom: none !important;
+}
+
+.leaderboard-row .d-flex {
+    gap: 12px;
+}
+
+/* Rank Colors */
+.leaderboard-row .rank-col {
+    color: #ffffff;
+    font-size: 14px;
     font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
-}
-/* Ensures the header doesn't wrap awkwardly */
-.card-header-pixel {
-    white-space: nowrap;
-}
-
-/* Fix for vertical alignment of the "No Recent Activity" message */
-#completion-log-body td {
-    vertical-align: middle;
-}
-
-/* Optional: Fix for warning card overlap */
-#warningCard {
-    position: relative;
-    z-index: 1000;
-    width: 100%;
-    display:block;
-}
-/* ENSURE TEXT WRAPS INSIDE TABLE */
-.table td {
-    word-break: break-word; /* Prevents long text from pushing the column out */
-    font-size: 10px; /* Smaller font for retro log feel */
-}
-
-/* FIX SCANLINE OVERLAY Z-INDEX */
-body::after {
-    z-index: -1 !important; 
-}
-/* Fix for long usernames cutting off or pushing the layout */
-#display-username {
-    white-space: nowrap;       /* Keep name on one line */
-    overflow: hidden;          /* Hide the part that doesn't fit */
-    text-overflow: ellipsis;   /* Add '...' if the name is too long */
-    max-width: 100%;           /* Prevent it from expanding the card */
-    display: block;
-}
-
-/* Handle long challenge descriptions in the table */
-#completion-log-body td {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;       /* Prevent descriptions from making rows tall */
-}
-
-
-.rank-col {
     width: 50px !important;
     text-align: center;
     padding-right: 0 !important;
 }
+.leaderboard-row:nth-child(1) .rank-col { color: #ffcc00; text-shadow: 0 0 5px #ffcc00; }
+.leaderboard-row:nth-child(2) .rank-col { color: #c0c0c0; }
+.leaderboard-row:nth-child(3) .rank-col { color: #cd7f32; }
 
-/* Align the user name column to the left and remove unnecessary padding */
+/* Username Column Alignment */
 .leaderboard-row td:nth-child(2) {
     text-align: left !important;
     padding-left: 10px !important;
 }
 
-/* --- COMPLETION LOG READABILITY FIX --- */
-/* Force the challenge description text to be bright and readable */
+/* Index Leaderboard specific widths */
+.indexleaderboard th:nth-child(1), .indexleaderboard td:nth-child(1) { width: 60px; text-align: center; }
+.indexleaderboard th:nth-child(2), .indexleaderboard td:nth-child(2) { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 10px !important; }
+.indexleaderboard th:nth-child(3), .indexleaderboard td:nth-child(3) { width: 120px; text-align: right; }
+
+/* Completion Log */
 #completion-log-body td {
     color: var(--text-main) !important;
     opacity: 1 !important;
-    text-shadow: 1px 1px 0px #000; /* Contrast against dark backgrounds */
+    text-shadow: 1px 1px 0px #000;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
 }
-
-/* Ensure the date in the log is also visible */
 #completion-log-body .text-light, 
 #completion-log-body .text-muted {
     color: #bbbbbb !important;
 }
 
-/* Prevent horizontal table growth */
-.leaderboard-card .table {
-    table-layout: fixed;
+/* Admin Table */
+.admin-table {
     width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
 }
-input.form-control {
-    color: #ffffff !important; /* Forces text to be pure white for high contrast */
-    background-color: #000000 !important; /* Deep black background */
-    border: 3px solid var(--border-color) !important;
-    font-family: 'Press Start 2P', cursive; /* Keeps the pixel aesthetic */
-    font-size: 10px;
-}
-
-/* Brightens the labels for "USERNAME", "PASSWORD", and "EMAIL" */
-.form-label {
-    color: var(--text-main) !important; /* Brighter than muted gray */
-    opacity: 1 !important;
-    text-shadow: 1px 1px 0px #000;
-}
-
-/* Ensures the text remains white while typing or when focused */
-input.form-control:focus {
-    color: #ffffff !important;
-    border-color: var(--cyber-blue) !important;
-    box-shadow: 0 0 8px var(--cyber-blue);
-    background-color: #111111 !important;
-}
-
-/* Fix for browser autofill turning text dark */
-input:-webkit-autofill,
-input:-webkit-autofill:hover, 
-input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #ffffff !important;
-    -webkit-box-shadow: 0 0 0px 1000px #000 inset !important;
-    transition: background-color 5000s ease-in-out 0s;
-}
-/* --- PROFILE TEXT BRIGHTNESS FIX --- */
-
-/* Brightens the small labels like "ACCOUNT SETTINGS" and "CHANGE USERNAME" */
-.profile-card .text-muted, 
-.settings-box .text-muted {
-    color: #bbbbbb !important; /* Brighter gray for visibility */
-    opacity: 1 !important;
-    text-shadow: 1px 1px 0px #000; /* Adds contrast against dark background */
-}
-
-/* Brightens the "USERNAME" and "EMAIL" labels specifically */
-.profile-card label.small {
-    color: var(--text-main) !important; /* Uses your bright e0e0e0 color */
-    opacity: 1 !important;
-}
-
-/* Ensures the text inside the input box is pure white while typing */
-#edit-username.pixel-input {
-    color: #ffffff !important;
-    background-color: #000000 !important;
+.admin-table th {
+    color: var(--cyber-blue);
     font-family: 'Press Start 2P', cursive;
-}
-
-/* Fix for the "NO ACTIVE CREATURE FOUND" text */
-#active-creature-container .text-muted {
-    color: #aaaaaa !important;
-}
-
-/* Unique container for Dex cards to avoid affecting other images */
-.dex-card-container {
-    background-color: var(--container-bg);
-    border: 4px solid var(--border-color);
-    padding: 20px;
-    text-align: center;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    image-rendering: pixelated;
-    height: 100%;
-}
-
-/* Image styling inside the dex card */
-.dex-card-image {
-    width: 100px;
-    height: 100px;
-    object-fit: contain;
-    margin-bottom: 15px;
-    image-rendering: pixelated;
-}
-
-/* Locked State: Dimmed and Grayscale */
-.dex-card-container.locked {
-    opacity: 0.25;
-    filter: grayscale(100%) brightness(0.6);
-}
-
-/* Unlocked State: High Contrast */
-.dex-card-container.unlocked {
-    opacity: 1;
-    filter: grayscale(0%) brightness(1);
-    border-color: var(--cyber-blue);
-}
-
-/* Hover Effect: Scale up, glow, and brighten */
-.dex-card-container:hover {
-    transform: translateY(-10px) scale(1.05);
-    border-color: #ffffff;
-    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
-    cursor: pointer;
-    filter: brightness(1.2);
-}
-
-/* Ensure images inside don't lose quality on hover */
-.dex-card-container:hover .dex-card-image {
-    filter: drop-shadow(0 0 5px var(--cyber-blue));
-}
-/* --- DEX TEXT VISIBILITY FIX --- */
-
-/* Brightens the sub-description for better legibility */
-#dex-description {
-    color: var(--text-main) !important;
-    opacity: 1 !important;
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-/* Brightens the "STAGE 1", "STAGE 2", etc. text inside the cards */
-.dex-card-container .text-muted {
-    color: #cccccc !important; /* Brighter gray than standard muted */
-    opacity: 1 !important;
-    text-shadow: 1px 1px 1px #000;
-}
-
-/* Optional: Make the "[ OWNED ]" text even brighter */
-.text-cyber {
-    color: var(--cyber-blue) !important;
-    text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
-}
-/* ===== DEX: responsive layout fix ===== */
-.dex-page main {
-  display: block;              /* cancel global flex */
-  align-items: initial;
-  padding: 6.5rem 0 3rem;      /* space for fixed navbar */
-}
-
-.dex-page .dex-title{
-  font-size: clamp(22px, 6vw, 72px);
-  line-height: 1;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-
-
-/* When screen is not wide enough for 2 columns, stack them sooner */
-@media (max-width: 992px){ /* Bootstrap lg breakpoint */
-  .dex-page .dex-title{
-    white-space: normal;        /* allow wrap ONLY when stacked */
-    overflow-wrap: anywhere;
-  }
-}
-/* Brighten the labels "TOTAL POINTS" and "ACCESS LEVEL" */
-.stats-grid .text-muted {
-    color: #ffffff !important; /* Force pure white */
-    opacity: 1 !important;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
     font-size: 10px;
-}
-.creature-card-mini .text-muted {
-    color: #00ff41 !important; /* Matrix Green for Stage info */
-    opacity: 1 !important;
-    text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
-}
-/* Define specific column widths */
-.indexleaderboard th:nth-child(1), 
-.indexleaderboard td:nth-child(1) { 
-    width: 60px; 
-    text-align: center;
-} /* Rank */
-
-.indexleaderboard th:nth-child(2), 
-.indexleaderboard td:nth-child(2) { 
     text-align: left;
+    padding: 10px;
+    border-bottom: 2px solid #333;
+}
+.admin-table td {
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 12px;
+    border: 1px solid #333;
+}
+
+/* =========================================
+   8. PAGE: HERO / INDEX
+   ========================================= */
+.hero-landing {
+    height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, var(--hero-bg-bottom) 0%, var(--hero-bg-mid) 50%, var(--background-dark) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
     overflow: hidden;
-    text-overflow: ellipsis; /* Adds '...' if username is still too long */
-    white-space: nowrap;
-} /* Username */
-
-.indexleaderboard th:nth-child(3), 
-.indexleaderboard td:nth-child(3) { 
-    width: 120px; 
-    text-align: right;
-} /* Points */
-/* Override global main centering for the challenges page */
-body:not(.dex-page) main.container.py-5.mt-5 {
-    display: block !important; /* Changes flex to block to stop vertical centering */
-    align-items: flex-start !important;
-    padding-top: 8rem !important; /* Adds space so it doesn't hide behind the fixed navbar */
 }
 
-/* Ensure the title row takes full width and stays at the peak */
-.challenges-header {
+.hero-content {
     width: 100%;
-    margin-top: 0 !important;
-    padding-bottom: 2rem;
-}
-/* Specific override for pages that should start from the top */
-.top-aligned-main {
-    display: block !important; /* Cancel the flex centering */
-    padding-top: 10rem !important; /* Space for the fixed navbar (2000 z-index) */
-    align-items: flex-start !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-/* Ensure the title section is clean and spaced */
-.challenges-header {
-    width: 100%;
-    margin-bottom: 3rem;
+.launch-title-img {
+    max-width: 85%;
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 15px var(--cyber-blue));
+    animation: float 4s ease-in-out infinite;
+    margin-top: 300px;
+    z-index: 2;
 }
 
-/* Refined Pixel Input for better readability */
-.pixel-input {
-    background-color: #000 !important;
-    border: 2px solid var(--border-color) !important;
-    color: #fff !important;
+.launch-title-img:hover {
+    filter: drop-shadow(0 0 25px var(--cyber-blue)) brightness(1.2);
+    transform: translateY(-10px) scale(1.02);
+}
+
+/* Clouds */
+.clouds-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cloud {
+    position: absolute;
+    width: 200px; height: 120px;
+    background-image: url('../images/cloud.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    opacity: 0.7;
+    z-index: 0;
+    animation: drift linear infinite;
+}
+
+.cloud-1 { top: 10%; animation-duration: 25s; transform: scale(1.5); }
+.cloud-2 { top: 30%; animation-duration: 40s; animation-delay: -5s; transform: scale(1); }
+.cloud-3 { top: 55%; animation-duration: 35s; animation-delay: -15s; transform: scale(1.2); }
+
+/* Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 40px; left: 47%;
+    transform: translateX(-50%);
     font-family: 'Press Start 2P', cursive;
+    color: var(--text-white);
     font-size: 8px;
-    padding: 12px;
+    text-align: center;
+    animation: bounce 2s infinite;
 }
-.challenges-header p.text-muted {
-    color: var(--text-main) !important; /* Forces the brighter e0e0e0 color */
-    opacity: 1 !important;              /* Removes transparency */
-    text-shadow: 1px 1px 0px #000;      /* Adds contrast for pixel font legibility */
+
+/* =========================================
+   9. PAGE: LEADERBOARD (Claim Btn)
+   ========================================= */
+.leaderboard-card .card-header-pixel {
+    background-color: var(--retro-blue);
+    color: var(--background-dark);
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: bold;
     letter-spacing: 1px;
+    border-bottom: 4px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
 }
-/* FLOATING PROFILE PICTURE */
+
+#claimRewardBtn {
+    background-color: var(--background-dark);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+    font-size: 8px !important;
+    padding: 6px 10px !important;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#claimRewardBtn:hover {
+    background-color: #fff;
+    color: var(--background-dark);
+    transform: translateY(-2px);
+    box-shadow: 2px 4px 0px rgba(0,0,0,0.5);
+}
+
+/* =========================================
+   10. PAGE: PROFILE
+   ========================================= */
+.description-column {
+    padding-right: 5rem;
+}
+
 .floating-pfp {
     position: fixed;
-    top: 90px;
-    right: 20px;
-    
-    /* CHANGED: Increased from 60px to 100px */
-    width: 100px; 
-    height: 100px;
-    
+    top: 90px; right: 20px;
+    width: 100px; height: 100px;
     border: 4px solid var(--border-color);
     border-radius: 50%;
     background-color: #000;
@@ -690,440 +597,246 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     box-shadow: 0 0 10px var(--cyber-blue);
 }
 
-/* Mobile Adjustment (Optional: Keep it smaller on phones) */
-@media (max-width: 768px) {
-    .floating-pfp {
-        width: 60px; /* Increased mobile size slightly too */
-        height: 60px;
-        top: 80px;
-        right: 10px;
-    }
+.stats-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
 }
-/* ... existing code ... */
+
+#display-username {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+}
+
+.min-log-height {
+    min-height: 550px;
+    display: flex;
+    flex-direction: column;
+}
 
 /* =========================================
-   COLLECTION PAGE EFFECTS
+   11. PAGE: DEX
    ========================================= */
+.dex-page .dex-title {
+    font-size: clamp(22px, 6vw, 72px);
+    line-height: 1;
+    white-space: nowrap;
+    max-width: 100%;
+}
 
-/* 1. Card Hover Animation */
+#dex-description {
+    color: var(--text-main) !important;
+    opacity: 1 !important;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.dex-card-container {
+    background-color: var(--container-bg);
+    border: 4px solid var(--border-color);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    image-rendering: pixelated;
+    height: 100%;
+}
+
+.dex-card-image {
+    width: 100px; height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    image-rendering: pixelated;
+}
+
+.dex-card-container.locked {
+    opacity: 0.25;
+    filter: grayscale(100%) brightness(0.6);
+}
+
+.dex-card-container.unlocked {
+    opacity: 1;
+    filter: grayscale(0%) brightness(1);
+    border-color: var(--cyber-blue);
+}
+
+.dex-card-container:hover {
+    transform: translateY(-10px) scale(1.05);
+    border-color: #ffffff;
+    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+    cursor: pointer;
+    filter: brightness(1.2);
+}
+
+.dex-card-container:hover .dex-card-image {
+    filter: drop-shadow(0 0 5px var(--cyber-blue));
+}
+
+/* =========================================
+   12. PAGE: CHALLENGES
+   ========================================= */
+.challenges-header {
+    width: 100%;
+    margin-top: 0 !important;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+}
+
+/* =========================================
+   13. PAGE: COLLECTION / SHOP / INVENTORY
+   ========================================= */
+/* Collection Hover */
 #collection-grid .profile-card {
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy transition */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
     z-index: 1;
 }
-
 #collection-grid .profile-card:hover {
-    transform: translateY(-8px) scale(1.02); /* Lift up and slightly enlarge */
-    border-color: var(--cyber-blue);         /* Change border to neon blue */
-    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2), 
-                inset 0 0 20px rgba(0, 212, 255, 0.05); /* Outer and Inner glow */
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--cyber-blue);
+    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2), inset 0 0 20px rgba(0, 212, 255, 0.05);
     z-index: 10;
     cursor: default;
 }
-
-/* 2. Creature Image Float Effect on Hover */
 #collection-grid .profile-card:hover img {
     animation: pixel-float 2s ease-in-out infinite;
-    filter: drop-shadow(0 0 10px var(--cyber-blue)); /* Glow around the creature */
+    filter: drop-shadow(0 0 10px var(--cyber-blue));
 }
 
-@keyframes pixel-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-}
-/* =========================================
-   SHOP PAGE EFFECTS
-   ========================================= */
-
-/* 1. Shop Card Lift & Neon Glow */
+/* Shop Hover */
 #shop-grid .profile-card {
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
     border: 4px solid var(--border-color);
     background: var(--container-bg);
-    overflow: hidden; /* Keeps glow contained */
+    overflow: hidden;
 }
-
 #shop-grid .profile-card:hover {
-    transform: translateY(-10px); /* Lifts higher than collection */
+    transform: translateY(-10px);
     border-color: var(--cyber-blue);
-    box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2), 
-                inset 0 0 15px rgba(0, 212, 255, 0.1);
+    box-shadow: 0 15px 30px rgba(0, 212, 255, 0.2), inset 0 0 15px rgba(0, 212, 255, 0.1);
     z-index: 10;
 }
-
-/* 2. Item Image "Float & Tilt" Animation */
-/* Gives items a playful bobbing motion when hovered */
 #shop-grid .profile-card:hover img {
     animation: shop-item-float 2s ease-in-out infinite;
     filter: drop-shadow(0 0 15px var(--cyber-blue));
 }
-
-@keyframes shop-item-float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(5deg); } /* Slight tilt */
-}
-
-/* 3. Price Tag Intensity */
-/* Makes the price pulse brightly to draw attention */
-#shop-grid .profile-card .pts-glow {
-    transition: text-shadow 0.3s;
-}
-
+#shop-grid .profile-card .pts-glow { transition: text-shadow 0.3s; }
 #shop-grid .profile-card:hover .pts-glow {
     color: #fff !important;
     text-shadow: 0 0 10px var(--cyber-blue), 0 0 20px var(--cyber-blue);
 }
-
-/* 4. Buy Button Interaction */
-#shop-grid .buy-btn {
-    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
-}
-
+#shop-grid .buy-btn { transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s; }
 #shop-grid .profile-card:hover .buy-btn {
     background-color: var(--cyber-blue);
     color: #000;
     box-shadow: 0 0 10px var(--cyber-blue);
 }
+#shop-grid .buy-btn:active { transform: scale(0.95); }
 
-#shop-grid .buy-btn:active {
-    transform: scale(0.95); /* Click press effect */
-}
-/* =========================================
-   INVENTORY PAGE EFFECTS
-   ========================================= */
-
-/* 1. Inventory Card Interaction */
+/* Inventory Hover */
 #inventory-grid .profile-card {
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
     border: 4px solid var(--border-color);
     background-color: var(--container-bg);
 }
-
 #inventory-grid .profile-card:hover {
-    transform: translateY(-8px); /* Bouncy lift */
-    border-color: #fff; /* White highlight */
-    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15), 
-                inset 0 0 15px rgba(255, 255, 255, 0.05);
+    transform: translateY(-8px);
+    border-color: #fff;
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15), inset 0 0 15px rgba(255, 255, 255, 0.05);
     z-index: 10;
 }
-
-/* 2. Inventory Item Float Animation */
-/* Makes the item bob up and down when you hover over the card */
 #inventory-grid .profile-card:hover img {
     animation: inventory-float 2s ease-in-out infinite;
     filter: drop-shadow(0 0 8px #fff);
 }
-
-@keyframes inventory-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-}
-
-/* 3. Quantity Text Glow */
-#inventory-grid .profile-card .text-cyber {
-    text-shadow: 0 0 5px var(--cyber-blue);
-}
-
-/* 4. Use Button Styling */
-#inventory-grid .use-btn {
-    transition: transform 0.1s, box-shadow 0.2s;
-}
-
 #inventory-grid .profile-card:hover .use-btn {
     background-color: var(--cyber-blue);
     color: #000;
     box-shadow: 0 0 15px var(--cyber-blue);
 }
-
-#inventory-grid .use-btn:active {
-    transform: scale(0.95);
-}
+#inventory-grid .use-btn:active { transform: scale(0.95); }
+#inventory-grid .profile-card .text-cyber { text-shadow: 0 0 5px var(--cyber-blue); }
 
 /* =========================================
-   MODAL STYLING (Retro Popup)
+   14. MODALS, ADMIN TABS, TUTORIALS
    ========================================= */
-
-/* Backdrop Blur */
 .modal-backdrop.show {
     opacity: 0.85;
     background-color: #000;
 }
 
-/* Modal Content Box */
 #useItemModal .profile-card {
-    background-color: #000 !important; /* Deep black background */
-    border: 4px solid var(--terminal-green); /* Matrix green border */
+    background-color: #000 !important;
+    border: 4px solid var(--terminal-green);
     box-shadow: 0 0 30px rgba(0, 255, 65, 0.2), inset 0 0 20px rgba(0, 255, 65, 0.1);
     image-rendering: pixelated;
     animation: modal-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-@keyframes modal-pop {
-    0% { transform: scale(0.8); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-}
-
-/* Active Creature Status Box inside Modal */
 #modal-creature-display {
     background: #111 !important;
     border: 2px dashed #444 !important;
     transition: border-color 0.5s;
 }
+#modal-creature-display:hover { border-color: var(--terminal-green) !important; }
 
-#modal-creature-display:hover {
-    border-color: var(--terminal-green) !important;
-}
-/* =========================================
-   IMPROVED LEADERBOARD STYLING
-   ========================================= */
-
-/* 1. Retro Window Title Bar */
-/* Styles the top bar containing "LEADERBOARD" and the "CLAIM" button */
-.leaderboard-card .card-header-pixel {
-    background-color: var(--retro-blue); /* Solid Blue Header */
-    color: var(--background-dark);       /* Dark Text for contrast */
-    padding: 12px 16px;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    border-bottom: 4px solid var(--border-color); /* Thick separator */
-    
-    /* Flex alignment */
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center;
-}
-
-/* 2. Claim Button Styling (Specific to Header) */
-#claimRewardBtn {
-    background-color: var(--background-dark);
-    color: #fff;
-    border: 2px solid #fff;
-    box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
-    font-size: 8px !important;
-    padding: 6px 10px !important;
-    text-transform: uppercase;
-    transition: all 0.2s;
-    text-decoration: none;
-}
-
-#claimRewardBtn:hover {
-    background-color: #fff;
-    color: var(--background-dark);
-    transform: translateY(-2px);
-    box-shadow: 2px 4px 0px rgba(0,0,0,0.5);
-    cursor: pointer;
-}
-
-/* 3. Table Header Adjustments */
-/* Makes column headers (Rank, User, Points) distinct from the title bar */
-.leaderboard-card .table thead th {
-    background-color: rgba(0, 0, 0, 0.2) !important; /* Darker stripe */
-    color: var(--retro-blue) !important;             /* Blue text */
-    border-bottom: 2px solid var(--retro-blue) !important;
-    font-size: 9px;
-    padding: 12px;
-}
-
-/* 4. Row Styling & Hover Effects */
-.leaderboard-row td {
-    padding: 12px 10px !important; /* More breathing room */
-    vertical-align: middle !important;
-    border-bottom: 1px dashed #333 !important; /* Retro dashed line separators */
-}
-
-.leaderboard-row:last-child td {
-    border-bottom: none !important;
-}
-
-/* Add a subtle highlight when hovering over a row */
-.leaderboard-row:hover {
-    background-color: rgba(0, 212, 255, 0.05) !important; /* Cyber blue tint */
-}
-
-/* 5. Rank Number Styling */
-.leaderboard-row .rank-col {
-    font-size: 14px;
-    font-family: 'Press Start 2P', cursive;
-}
-
-/* 6. Profile Pic Alignment */
-.leaderboard-row .d-flex {
-    gap: 12px; /* Consistent spacing between PFP and Name */
-}
-/* --- ADMIN CONSOLE STYLES --- */
-
-/* Admin Tables (Pixel Theme) */
-.admin-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 10px;
-}
-
-.admin-table th {
-    color: var(--cyber-blue);
-    font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
-    text-align: left;
-    padding: 10px;
-    border-bottom: 2px solid #333;
-}
-
-.admin-table td {
-    background: rgba(0, 0, 0, 0.6);
-    color: #fff;
-    padding: 15px;
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
-    font-size: 12px;
-    border: 1px solid #333;
-}
-
-/* Tab Navigation (Pixel Theme) */
-.nav-tabs-pixel {
-    border-bottom: 2px solid #333;
-}
-
+/* Admin Tabs */
+.nav-tabs-pixel { border-bottom: 2px solid #333; }
 .nav-tabs-pixel .nav-link {
-    border: none;
-    color: #555;
-    font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
-    margin-right: 10px;
-    border-radius: 5px 5px 0 0;
+    border: none; color: #555;
+    font-family: 'Press Start 2P', cursive; font-size: 10px;
+    margin-right: 10px; border-radius: 5px 5px 0 0;
     transition: color 0.2s, background 0.2s;
 }
+.nav-tabs-pixel .nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.nav-tabs-pixel .nav-link.active { background-color: transparent; color: var(--cyber-blue); border-bottom: 3px solid var(--cyber-blue); }
 
-.nav-tabs-pixel .nav-link:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.nav-tabs-pixel .nav-link.active {
-    background-color: transparent;
-    color: var(--cyber-blue);
-    border-bottom: 3px solid var(--cyber-blue);
-}
-
-/* Section Toggling */
-.admin-section {
-    display: none;
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-.admin-section.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-/* =========================================
-   TUTORIAL SYSTEM STYLES
-   ========================================= */
-
-/* The dark background overlay */
+/* Tutorials */
 .tutorial-overlay {
-    position: fixed;
-    top: 0; 
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.85); /* Dark dim */
-    z-index: 9998; /* Default High Z-index */
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: all; 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    z-index: 9998; opacity: 0; transition: opacity 0.3s;
+    pointer-events: all;
 }
+.tutorial-overlay.active { opacity: 1; }
 
-.tutorial-overlay.active {
-    opacity: 1;
-}
-
-/* The element currently being explained */
 .tutorial-highlight {
-    position: relative;
-    z-index: 9999 !important; 
-    /* REMOVED background-color: var(--background-dark) to allow original button colors to show */
-    box-shadow: 0 0 0 4px var(--cyber-blue), 0 0 20px var(--cyber-blue); /* Neon border */
-    transition: all 0.3s;
-    pointer-events: none; 
-    border-radius: 4px; /* Optional: Soften corners slightly */
+    position: relative; z-index: 9999 !important;
+    box-shadow: 0 0 0 4px var(--cyber-blue), 0 0 20px var(--cyber-blue);
+    transition: all 0.3s; pointer-events: none; border-radius: 4px;
 }
 
-/* The Explanation Box */
 .tutorial-box {
-    position: absolute;
-    width: 300px;
+    position: absolute; width: 300px;
     background-color: var(--container-bg);
-    border: 4px solid #fff;
-    padding: 15px;
-    color: #fff;
-    font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
-    line-height: 1.6;
-    z-index: 10000;
-    box-shadow: 8px 8px 0px rgba(0,0,0,0.5);
-    opacity: 0;
-    transition: opacity 0.3s, top 0.3s, left 0.3s;
+    border: 4px solid #fff; padding: 15px;
+    color: #fff; font-family: 'Press Start 2P', cursive;
+    font-size: 10px; line-height: 1.6;
+    z-index: 10000; box-shadow: 8px 8px 0px rgba(0,0,0,0.5);
+    opacity: 0; transition: opacity 0.3s, top 0.3s, left 0.3s;
+}
+.tutorial-box.active { opacity: 1; }
+
+/* =========================================
+   15. MEDIA QUERIES
+   ========================================= */
+@media (max-width: 992px) {
+    .dex-page .dex-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
-.tutorial-box.active {
-    opacity: 1;
-}
-
-.tutorial-next-btn {
-    display: block;
-    margin-top: 15px;
-    width: 100%;
-    background-color: var(--cyber-blue);
-    color: #000;
-    border: 2px solid #fff;
-    padding: 8px;
-    font-family: 'Press Start 2P', cursive;
-    cursor: pointer;
-    font-size: 10px;
-}
-
-.tutorial-next-btn:hover {
-    background-color: #fff;
-    color: #000;
-}
-/* 1. Force the Input Text & Background to be Black/White */
-#new-thread-title,
-#new-thread-content,
-#modal-reply-input {
-    color: #ffffff !important;            /* Text you type is white */
-    background-color: #000000 !important; /* Background is black */
-    caret-color: #ffffff !important;      /* Blinking cursor is white */
-    border-color: var(--border-color) !important;
-}
-
-/* 2. Force the Placeholder Text (The "Subject...", "Message..." hints) to be White */
-#new-thread-title::placeholder,
-#new-thread-content::placeholder,
-#modal-reply-input::placeholder {
-    color: #ffffff !important;
-    opacity: 0.7 !important; /* Slightly transparent so you know it's a placeholder */
-    text-shadow: none !important;
-}
-
-/* 3. Ensure Focus State remains High Contrast */
-#new-thread-title:focus,
-#new-thread-content:focus,
-#modal-reply-input:focus {
-    border-color: var(--cyber-blue) !important;
-    box-shadow: 0 0 5px var(--cyber-blue);
-    background-color: #111111 !important; /* Slightly lighter black on focus */
-}
-/* Footer Fix */
-footer {
-    background-color: var(--background-dark);
-    border-top: 4px solid var(--border-color);
-    padding: 2rem 0;
-    text-align: center;
-    color: var(--text-muted);
+@media (max-width: 768px) {
+    .floating-pfp {
+        width: 60px;
+        height: 60px;
+        top: 80px;
+        right: 10px;
+    }
 }
