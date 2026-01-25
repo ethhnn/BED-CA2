@@ -1092,6 +1092,33 @@ body:not(.dex-page) main.container.py-5.mt-5 {
     background-color: #fff;
     color: #000;
 }
+/* 1. Force the Input Text & Background to be Black/White */
+#new-thread-title,
+#new-thread-content,
+#modal-reply-input {
+    color: #ffffff !important;            /* Text you type is white */
+    background-color: #000000 !important; /* Background is black */
+    caret-color: #ffffff !important;      /* Blinking cursor is white */
+    border-color: var(--border-color) !important;
+}
+
+/* 2. Force the Placeholder Text (The "Subject...", "Message..." hints) to be White */
+#new-thread-title::placeholder,
+#new-thread-content::placeholder,
+#modal-reply-input::placeholder {
+    color: #ffffff !important;
+    opacity: 0.7 !important; /* Slightly transparent so you know it's a placeholder */
+    text-shadow: none !important;
+}
+
+/* 3. Ensure Focus State remains High Contrast */
+#new-thread-title:focus,
+#new-thread-content:focus,
+#modal-reply-input:focus {
+    border-color: var(--cyber-blue) !important;
+    box-shadow: 0 0 5px var(--cyber-blue);
+    background-color: #111111 !important; /* Slightly lighter black on focus */
+}
 /* Footer Fix */
 footer {
     background-color: var(--background-dark);

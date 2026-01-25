@@ -409,3 +409,27 @@ module.exports.updateUserItemQuantity = (req, res) => {
 
     userModel.updateInventoryQty(data, callback);
 };
+module.exports.updateUserPoints = (req, res) => {
+    const { points } = req.body;
+    const { user_id } = req.params;
+
+    // Basic validation
+    if (points === undefined || points === null || isNaN(points)) {
+        return res.status(400).json({ message: "Valid points value required." });
+    }
+
+    const data = {
+        user_id: user_id,
+        points: points
+    };
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error updateUserPoints:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+        res.status(200).json({ message: "Points updated successfully." });
+    };
+
+    userModel.updateUserPoints(data, callback);
+};

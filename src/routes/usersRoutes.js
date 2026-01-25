@@ -93,6 +93,12 @@ router.put("/:user_id/role",
   userController.checkUserExists,
   userController.updateUserRole
 );
+router.put("/:user_id/points",
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin,
+  userController.checkUserExists,
+  userController.updateUserPoints
+);
 
 // =====================
 // PARAMETER ROUTES

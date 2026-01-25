@@ -210,3 +210,12 @@ module.exports.updateInventoryQty = (data, callback) => {
     const VALUES = [data.quantity, data.user_id, data.item_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
+module.exports.updateUserPoints = (data, callback) => {
+    const SQLSTATEMENT = `
+    UPDATE user 
+    SET points = ? 
+    WHERE user_id = ?;
+    `;
+    const VALUES = [data.points, data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};
