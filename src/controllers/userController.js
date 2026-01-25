@@ -433,3 +433,27 @@ module.exports.updateUserPoints = (req, res) => {
 
     userModel.updateUserPoints(data, callback);
 };
+
+// Creates a new user
+module.exports.createNewUser = (req, res) => { //not used
+    const { username } = req.body;
+
+    const data = {username};
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error createNewUser:", error);
+            return res.status(500).json({message: "Internal server error"});
+        }
+        else{
+            res.status(201).json({
+                "user_id":results.insertId,
+                "username":username,
+                "points": 0
+            });
+        }
+
+    };
+
+    userModel.createNewUser(data, callback);
+};

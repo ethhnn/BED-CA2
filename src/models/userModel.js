@@ -219,3 +219,16 @@ module.exports.updateUserPoints = (data, callback) => {
     const VALUES = [data.points, data.user_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
+
+// Create a new user with default points
+module.exports.createNewUser = (data, callback) => //not used
+{
+    const SQLSTATEMENT = `
+    INSERT INTO user (username)
+    VALUES (?);
+    `;
+    const VALUES = [data.username];
+
+    pool.query(SQLSTATEMENT, VALUES, callback);
+}
+

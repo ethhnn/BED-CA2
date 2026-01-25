@@ -40,6 +40,10 @@ router.delete("/me",
 // =====================
 // COLLECTION ROUTES
 // =====================
+router.post('/',  // not used
+  userController.checkIfUserExists,//409
+  userController.createNewUser//201
+);
 
 router.get('/',
   userController.getAllUser//200
