@@ -215,15 +215,26 @@ document.addEventListener("DOMContentLoaded", function () {
                             roleHtml = `<span class="badge ${badgeColor}">${u.role.toUpperCase()}</span>`;
                         }
 
+                        // NEW: Points Column Logic (Editable Input)
+                        let pointsHtml = `<span class="text-cyber">${u.points}</span>`;
+                        if (canEdit) {
+                            pointsHtml = `
+                                <div class="input-group input-group-sm" style="min-width: 120px;">
+                                    <input type="number" class="form-control bg-dark text-white border-secondary text-end points-input" data-id="${u.user_id}" value="${u.points}">
+                                    <button class="btn btn-outline-success points-save-btn" data-id="${u.user_id}">✓</button>
+                                </div>
+                            `;
+                        }
+
                         return `
                         <tr>
                             <td>${u.user_id}</td>
                             <td>${u.username}</td>
                             <td>${u.email}</td>
                             <td>${roleHtml}</td>
-                            <td class="text-cyber">${u.points}</td>
+                            <td>${pointsHtml}</td>
                             <td class="text-end">
-                                ${canEdit ? `<button class="btn btn-sm btn-outline-warning me-1 role-save-btn" data-id="${u.user_id}">SAVE</button>` : ''}
+                                ${canEdit ? `<button class="btn btn-sm btn-outline-warning me-1 role-save-btn" data-id="${u.user_id}">ROLE</button>` : ''}
                                 <button class="btn btn-sm btn-outline-primary me-1 inv-view-btn" data-id="${u.user_id}" data-name="${u.username}">INV</button>
                                 ${canDelete ? `<button class="btn btn-sm btn-outline-danger delete-user-btn" data-id="${u.user_id}">DEL</button>` : ''}
                             </td>
@@ -244,6 +255,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.querySelectorAll('.inv-view-btn').forEach(btn => {
                         btn.addEventListener('click', (e) => viewInventory(e.target.getAttribute('data-id'), e.target.getAttribute('data-name')));
                     });
+
+                    // NEW: Listener for Points Save Button
+                    document.querySelectorAll('.points-save-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const uid = e.target.getAttribute('data-id');
+                            const pointsInput = document.querySelector(`.points-input[data-id="${uid}"]`);
+                            updateUserPoints(uid, pointsInput.value);
+                        });
+                    });
+
                 } else {
                      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">ACCESS DENIED OR ERROR</td></tr>';
                 }
@@ -271,6 +292,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     alert("ERROR: " + (data.message || "FAILED"));
                 }
             }, "PUT", { role: role }, token);
+        };
+
+        // NEW: Function to call the API for Points
+        const updateUserPoints = (id, points) => {
+            fetchMethod(`${currentUrl}/users/${id}/points`, (status, data) => {
+                if (status === 200) {
+                    alert("POINTS UPDATED SUCCESSFULLY.");
+                    loadUsers(); 
+                } else {
+                    alert("ERROR: " + (data.message || "FAILED"));
+                }
+            }, "PUT", { points: points }, token);
         };
 
         // --- UPDATED INVENTORY LOGIC (CENTERED) ---
