@@ -38,7 +38,6 @@ const runTutorial = () => {
             target: 'claimRewardBtn',
             text: "DAILY SUPPLY: If you rank in the Top 3, claim free rewards here!",
             scroll: true,
-            optional: true // Don't crash if button is hidden
         }
     ];
 
