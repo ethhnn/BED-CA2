@@ -21,6 +21,33 @@ body {
     min-height: 100vh; /* Ensures footer can stay at bottom */
     line-height: 1.8;
     animation: pageFadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    
+    /* CUSTOM CURSOR SETUP (Default Arrow) */
+    /* '0 0' sets the click point to the top-left */
+    cursor: url('../images/cursor.png') 0 0, auto; 
+}
+
+/* Cursor for clickable elements (Links, Buttons, Cards) */
+a, 
+button, 
+.btn,            /* Targets Bootstrap buttons */
+.btn-pixel, 
+.clickable, 
+.nav-link, 
+.profile-card, 
+.btn-close, 
+.tutorial-next-btn, 
+label[for],
+input[type="submit"], /* Targets submit inputs */
+input[type="button"]  /* Targets button inputs */
+{
+    /* !important forces this cursor even if Bootstrap tries to overwrite it */
+    cursor: url('../images/hand.png') 0 0, pointer !important; 
+}
+
+/* Reset cursor for text inputs so users can see the standard typing bar */
+input, textarea, .form-control {
+    cursor: text;
 }
 
 body.fade-out {
@@ -41,7 +68,6 @@ body::after {
     pointer-events: none;
     z-index: -1 !important; /* Kept behind content */
 }
-
 /* =========================================
    3. ANIMATIONS
    ========================================= */
