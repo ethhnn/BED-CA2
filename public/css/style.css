@@ -39,12 +39,13 @@ body.fade-out, body.fade-out * {
 /* Cursor for clickable elements (Links, Buttons, Cards, DEX CARDS) */
 a, 
 button, 
-.btn,            /* Targets Bootstrap buttons */
+.btn,                /* Targets Bootstrap buttons */
 .btn-pixel, 
 .clickable, 
 .nav-link, 
 .profile-card, 
 .dex-card-container, /* Targets Dex Cards */
+.floating-pfp,       /* Targets Floating Profile Pic */
 .btn-close, 
 .tutorial-next-btn, 
 label[for],
