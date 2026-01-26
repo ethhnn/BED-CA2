@@ -3,6 +3,9 @@ const pool = require("../services/db");
 const SQLSTATEMENT = `
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- 1. DROP ALL TABLES (Including the new Forum ones)
+DROP TABLE IF EXISTS ForumReply;
+DROP TABLE IF EXISTS ForumThread;
 DROP TABLE IF EXISTS UserInventory;
 DROP TABLE IF EXISTS ShopItem;
 DROP TABLE IF EXISTS UserCreature;
@@ -86,6 +89,10 @@ CREATE TABLE UserInventory (
   UNIQUE (user_id, item_id)
 );
 
+-- ===================
+-- FORUM TABLES (NEW)
+-- ===================
+
 CREATE TABLE ForumThread (
   thread_id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
@@ -108,23 +115,6 @@ CREATE TABLE ForumReply (
 -- =================
 -- SEED USERS
 -- =================
--- IDs:
--- 1  TopOne                 (top3, can claim; has Aquafin stage2 active for shop discount)
--- 2  TopTwo                 (top3, already claimed today -> /claim 409)
--- 3  TopThree               (top3, can claim; has Flameling stage2 active)
--- 4  MidUser                (not top3 -> /claim 403; has 4 completions for milestone testing)
--- 5  PoorUser               (0 points -> /shop/buy 409 insufficient points)
--- 6  StarterUser            (NO creature -> /creature/start 201)
--- 7  NoCreatureShopUser     (NO creature -> shop active creature 404)
--- 8  MaxStageUser           (stage 3 active -> /creature/evolve 409)
--- 9  ResetTrapUser          (yesterday satisfaction 100 -> daily reset -> /creature/evolve 409)
--- 10 NewStarterBlockedUser  (not all owned are stage3 -> /creature/new 409)
--- 11 NewStarterAllowedUser  (all owned are stage3 -> /creature/new can succeed; can also test "already owns" 409)
--- 12 ChooseStarter          (has creature stage1 active -> convenient for evolve/useitem success paths if needed)
--- 13 noActive               (user exists; no active creature seeded here)
--- 14 EvolveReadyUser        (meets evolve requirements TODAY -> /creature/evolve 200)
--- 15 NoActiveCreatureUser   (has creatures but NONE active -> active creature not found 404)
-
 INSERT INTO User (username, email, password_hash, role, points, last_leaderboard_claim, profile_pic) VALUES
 ('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'admin', 300, NULL, 1),
 ('TopTwo', 'toptwo@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 250, CURDATE(), 2),
@@ -147,8 +137,6 @@ INSERT INTO User (username, email, password_hash, role, points, last_leaderboard
 -- =================
 -- SEED CHALLENGES
 -- =================
--- challenge_id 1..5 have attempts
--- challenge_id 6 has NO attempts -> GET /challenges/6 should 404 (checkAttempts)
 INSERT INTO WellnessChallenge (creator_id, description, points) VALUES
 (1, 'Sleep like a boss - Get 7+ hours of sleep', 10),
 (1, 'Stairs over elevator? Respect. - Take the stairs today', 20),
@@ -158,10 +146,8 @@ INSERT INTO WellnessChallenge (creator_id, description, points) VALUES
 (3, 'No Attempts Challenge', 15);
 
 -- =========================
--- SEED COMPLETIONS (CONTROL)
+-- SEED COMPLETIONS
 -- =========================
--- MidUser (user_id 4) has 4 completions already (milestone pre-load)
--- User11 to test creature 5 benefits
 INSERT INTO UserCompletion (challenge_id, user_id, details, completed_at) VALUES
 (1, 4, 'seed', '2025-01-01 08:00:00'),
 (2, 4, 'seed', '2025-01-01 09:00:00'),
@@ -174,16 +160,6 @@ INSERT INTO UserCompletion (challenge_id, user_id, details, completed_at) VALUES
 (1, 11, 'seed', '2025-01-01 08:00:00'),
 (1, 11, 'seed', '2025-01-01 08:00:00'),
 
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
-(1, 14, 'seed', '2025-01-01 08:00:00'),
 (1, 14, 'seed', '2025-01-01 08:00:00'),
 (1, 14, 'seed', '2025-01-01 08:00:00'),
 (1, 14, 'seed', '2025-01-01 08:00:00'),
@@ -220,51 +196,24 @@ INSERT INTO Creature (name, description, benefit_type, stage2_value, stage3_valu
 ('Terranox', 'Extra bonus points every N completed challenges (milestone)', 'CHALLENGE_MILESTONE', 5, 3);
 
 -- ==========================
--- SEED USERCREATURE (TESTING)
+-- SEED USERCREATURE
 -- ==========================
 INSERT INTO UserCreature
 (user_id, creature_id, stage, daily_satisfaction, evo_challenge_count, last_reset_date, is_active)
 VALUES
--- Shop discount test (Aquafin stage2 active)
 (1, 2, 2, 0, 0, CURDATE(), 1),
-
--- Challenge bonus test (Sproutling stage2 active)
 (2, 1, 2, 0, 0, CURDATE(), 1),
-
--- Multiplier test (Flameling stage2 active)
 (3, 3, 2, 0, 0, CURDATE(), 1),
-
--- Milestone preloaded: satisfaction 100, evo count 9 (next completion can push to 10)
 (4, 5, 2, 100, 9, CURDATE(), 1),
-
--- Crit always triggers (Zephyra stage2 active), but user has 0 points for shop insufficient test
 (5, 4, 3, 0, 0, CURDATE(), 1),
-
--- Max stage evolve block
 (8, 1, 3, 100, 50, CURDATE(), 1),
-
--- Reset trap: yesterday satisfied 100 + 10, will be reset today before evolve if your reset logic runs
 (9, 1, 1, 100, 10, DATE_SUB(CURDATE(), INTERVAL 1 DAY), 1),
-
--- New starter blocked (has a stage2 owned creature)
 (10, 2, 2, 0, 0, CURDATE(), 1),
 (10, 3, 1, 0, 0, CURDATE(), 0),
-
--- New starter allowed (all owned stage3)
 (11, 4, 3, 0, 0, CURDATE(), 0),
 (11, 5, 3, 0, 0, CURDATE(), 1),
-
--- Convenience: already has a stage1 active creature
 (12, 1, 1, 100, 10, CURDATE(), 1),
-
--- Evolve success user: stage1, sat 100, evo 10 today -> /creature/evolve 200
 (14, 1, 1, 100, 10, CURDATE(), 1),
-
--- No active creature user: owns creatures but all inactive -> active creature not found 404
-
--- ==========================
--- ADMIN: OWNS ALL CREATURES
--- ==========================
 (16, 1, 3, 0, 0, CURDATE(), 0),
 (16, 2, 3, 0, 0, CURDATE(), 0),
 (16, 3, 3, 0, 0, CURDATE(), 0),
@@ -283,14 +232,20 @@ INSERT INTO ShopItem (name, description, cost_points, satisfaction_gain) VALUES
 -- SEED USER INVENTORIES
 -- =====================
 INSERT INTO UserInventory (user_id, item_id, quantity) VALUES
--- For /creature/useitem success (qty 1)
 (1, 1, 1),
-
--- For /creature/useitem 409 (row exists but qty 0)
 (3, 2, 0),
-
--- For multi-use tests
 (11, 1, 2);
+
+-- =================
+-- SEED FORUM
+-- =================
+INSERT INTO ForumThread (user_id, title, content) VALUES
+(1, 'Welcome to the new forum!', 'This is a seed post to test functionality.'),
+(2, 'Anyone evolved a Flameling yet?', 'I need that multiplier bonus so bad.');
+
+INSERT INTO ForumReply (thread_id, user_id, content) VALUES
+(1, 2, 'Thanks! Looks cool.'),
+(2, 3, 'Yeah, I got mine to stage 2 yesterday.');
 `;
 
 pool.query(SQLSTATEMENT, (error, results, fields) => {
