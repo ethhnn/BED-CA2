@@ -8,6 +8,9 @@
    ========================================= */
 html {
     scroll-behavior: smooth;
+    /* MOVED CURSOR HERE: Applying cursor to HTML helps it persist between page loads */
+    cursor: url('../images/cursor.png') 0 0, auto;
+    height: 100%;
 }
 
 body {
@@ -22,12 +25,18 @@ body {
     line-height: 1.8;
     animation: pageFadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     
-    /* CUSTOM CURSOR SETUP (Default Arrow) */
-    /* '0 0' sets the click point to the top-left */
-    cursor: url('../images/cursor.png') 0 0, auto; 
+    /* Inherit from HTML to keep consistency */
+    cursor: inherit; 
 }
 
-/* Cursor for clickable elements (Links, Buttons, Cards) */
+/* FORCE CURSOR PERSISTENCE DURING FADE OUT */
+/* This keeps custom cursor visible even while the page is unloading */
+body.fade-out, body.fade-out * {
+    cursor: url('../images/cursor.png') 0 0, auto !important;
+    pointer-events: auto !important; 
+}
+
+/* Cursor for clickable elements (Links, Buttons, Cards, DEX CARDS) */
 a, 
 button, 
 .btn,            /* Targets Bootstrap buttons */
@@ -35,13 +44,14 @@ button,
 .clickable, 
 .nav-link, 
 .profile-card, 
+.dex-card-container, /* Targets Dex Cards */
 .btn-close, 
 .tutorial-next-btn, 
 label[for],
 input[type="submit"], /* Targets submit inputs */
 input[type="button"]  /* Targets button inputs */
 {
-    /* !important forces this cursor even if Bootstrap tries to overwrite it */
+    /* !important forces this cursor even if Bootstrap or hover effects try to overwrite it */
     cursor: url('../images/hand.png') 0 0, pointer !important; 
 }
 
