@@ -14,7 +14,7 @@ module.exports.getAllThreads = (callback) => {
 
 // Get single thread with its replies
 module.exports.getThreadById = (data, callback) => {
-    // We do two queries: one for the thread details, one for replies
+    
     const threadSQL = `
         SELECT t.*, u.username, u.profile_pic 
         FROM ForumThread t
