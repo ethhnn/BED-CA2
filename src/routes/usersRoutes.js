@@ -68,7 +68,7 @@ router.put("/me/password",
   attachMeUserIdParam,
   userController.checkUserExists,
   bcryptMiddleware.hashPassword, // Hashes the 'password' field in req.body
-  userController.updatePasswordById // New controller method
+  userController.updatePasswordById 
 );
 
 router.put("/me/icon",
@@ -80,7 +80,7 @@ router.delete("/me",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
   userController.checkUserExists,   // uses req.params.user_id
-  userController.deleteUserById     // you will implement
+  userController.deleteUserById    
 );
 // =====================
 // COLLECTION ROUTES
