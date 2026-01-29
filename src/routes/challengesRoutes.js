@@ -24,7 +24,6 @@ router.post("/",
 // 2. SPECIFIC PARAMETER ROUTES
 // ==========================================
 
-// This MUST stay above /:challenge_id
 router.get('/admin/:challenge_id',
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin, 
