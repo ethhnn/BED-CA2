@@ -1,3 +1,17 @@
+/**
+ * Shop Controller
+ * ---------------
+ * Handles shop purchasing and retrieval of shop items.
+ * Uses a middleware pipeline for purchases:
+ * 1) validate input
+ * 2) check user + item exists
+ * 3) apply creature benefit (optional discount)
+ * 4) check points
+ * 5) deduct points
+ * 6) update inventory
+ * 7) send success response
+ */
+
 const shopModel = require("../models/shopModel");
 const userModel = require("../models/userModel");
 const creatureModel = require("../models/creatureModel");

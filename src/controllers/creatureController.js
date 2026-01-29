@@ -1,3 +1,19 @@
+/**
+ * Creature Controller
+ * -------------------
+ * Handles all creature-related logic including:
+ * - retrieving user creatures
+ * - starter creature creation
+ * - item usage & satisfaction
+ * - evolution flow
+ * - switching active creatures
+ *
+ * This controller is designed as a middleware pipeline:
+ * each function validates state or performs one atomic action
+ * before passing control to the next step.
+ */
+
+
 const creatureModel = require("../models/creatureModel");
 const userModel = require("../models/userModel");
 const MAX_STAGE = 3;

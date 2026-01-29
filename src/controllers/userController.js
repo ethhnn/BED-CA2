@@ -1,3 +1,13 @@
+/**
+ * User Controller
+ * ---------------
+ * Handles:
+ * - user listing / retrieval
+ * - profile updates (username, password, icon)
+ * - admin updates (role, points, inventory edits)
+ * - leaderboard claim pipeline (top 3 reward, once per day)
+ */
+
 const userModel = require("../models/userModel.js");
 
 // Validates username + blocks duplicates

@@ -1,3 +1,18 @@
+/**
+ * Wellness Challenge Controller
+ * -----------------------------
+ * Handles CRUD operations for wellness challenges:
+ * - create challenge (creator_id from JWT)
+ * - retrieve all challenges
+ * - update challenge (validate input + ensure challenge exists)
+ * - delete challenge
+ *
+ * Update flow uses middleware to:
+ * 1) validate request body
+ * 2) confirm challenge exists
+ * 3) extract creator_id for response payload
+ */
+
 const wellnessChallengeModel = require("../models/wellnessChallengeModel.js");
 
 // Create a new wellness challenge

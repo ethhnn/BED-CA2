@@ -1,3 +1,17 @@
+/**
+ * Forum Controller
+ * ----------------
+ * Handles forum thread and reply operations:
+ * - retrieving threads
+ * - retrieving thread details
+ * - creating new threads
+ * - posting replies
+ *
+ * This controller follows a simple request–response pattern
+ * (no multi-step middleware chains required).
+ */
+
+
 const forumModel = require('../models/forumModel');
 
 module.exports.getAllThreads = (req, res) => {

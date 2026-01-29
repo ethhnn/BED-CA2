@@ -1,3 +1,16 @@
+/**
+ * User Completion Controller
+ * --------------------------
+ * Handles completion submissions and related effects:
+ * - validate user + challenge
+ * - create completion record
+ * - award points (with optional creature benefit)
+ * - update creature evolution progress
+ *
+ * Most POST flows are built as a middleware pipeline:
+ * each middleware performs one atomic rule/action, then calls next().
+ */
+
 const userCompletionModel = require("../models/userCompletionModel.js");
 const creatureModel = require("../models/creatureModel");
 

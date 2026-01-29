@@ -1,3 +1,12 @@
+/**
+ * Auth / JWT / Bcrypt Controller
+ * ------------------------------
+ * Handles user registration, login, and token-based user retrieval.
+ * Designed as a middleware pipeline where:
+ * - each step validates or prepares data
+ * - final response is handled by jwtMiddleware or sendMe
+ */
+
 const userModel = require("../models/jwtBcryptModel");
 
 //////////////////////////////////////////////////////
