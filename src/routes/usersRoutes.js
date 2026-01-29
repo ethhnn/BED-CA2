@@ -40,10 +40,10 @@ router.delete("/me",
 // =====================
 // COLLECTION ROUTES
 // =====================
-router.post('/',  // not used
-  userController.checkIfUserExists,//409
-  userController.createNewUser//201
-);
+// router.post('/',  // not used
+//   userController.checkIfUserExists,//409
+//   userController.createNewUser//201
+// );
 
 router.get('/',
   userController.getAllUser//200
@@ -66,12 +66,12 @@ router.put("/:user_id/inventory/:item_id",
     checkAdminMiddleware.verifyAdminOrRootAdmin,
     userController.updateUserItemQuantity
 );
-router.get("/me/completions",
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,//404
-  userCompletionController.getCompletionsByUserId//200
-);
+// router.get("/me/completions",  //not used
+//   jwtMiddleware.verifyToken,
+//   attachMeUserIdParam,
+//   userController.checkUserExists,//404
+//   userCompletionController.getCompletionsByUserId//200
+// );
 router.get("/:user_id/completions",
   jwtMiddleware.verifyToken,     
   userController.checkUserExists,  
@@ -130,20 +130,20 @@ router.get("/me",
   userController.checkUserExists,//404
   userController.getUserById//200
 );
-router.put("/:user_id",  //not used
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,//404 
-  userController.checkIfUserExists,//409 & 400
-  userController.updateUserById//200
-);
-router.put("/me",
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,//404 
-  userController.checkIfUserExists,//409 & 400
-  userController.updateUserById//200
-);
+// router.put("/:user_id",  //not used
+//   jwtMiddleware.verifyToken,
+//   attachMeUserIdParam,
+//   userController.checkUserExists,//404 
+//   userController.checkIfUserExists,//409 & 400
+//   userController.updateUserById//200
+// );
+// router.put("/me",  //not used
+//   jwtMiddleware.verifyToken,
+//   attachMeUserIdParam,
+//   userController.checkUserExists,//404 
+//   userController.checkIfUserExists,//409 & 400
+//   userController.updateUserById//200
+// );
 
 
 module.exports = router;
