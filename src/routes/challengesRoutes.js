@@ -6,9 +6,13 @@ const checkAdminMiddleware = require("../middlewares/checkAdminMiddleware");
 const wellnessChallengeController = require('../controllers/wellnessChallengeController');
 const userCompletionController = require('../controllers/userCompletionController');
 
-// =====================
-// COLLECTION ROUTES
-// =====================
+// ==========================================
+// 1. COLLECTION / STATIC ROUTES 
+// ==========================================
+
+router.get('/',
+  wellnessChallengeController.getAllChallenges // 200
+);
 
 router.post("/",
     jwtMiddleware.verifyToken,
@@ -16,54 +20,50 @@ router.post("/",
     wellnessChallengeController.createNewChallenge
 );
 
-router.get('/',
-  wellnessChallengeController.getAllChallenges //200
+// ==========================================
+// 2. SPECIFIC PARAMETER ROUTES
+// ==========================================
+
+// This MUST stay above /:challenge_id
+router.get('/admin/:challenge_id',
+  jwtMiddleware.verifyToken,
+  checkAdminMiddleware.verifyAdminOrRootAdmin, 
+  userCompletionController.getChallengeById 
 );
 
-// =====================
-// CHALLENGE ACTIONS
-// =====================
+// ==========================================
+// 3. GENERIC PARAMETER ROUTES
+// ==========================================
+
+router.get('/:challenge_id',
+  userCompletionController.checkAttempts, // 404
+  userCompletionController.getChallengeById // 200
+);
 
 router.post('/:challenge_id',
   jwtMiddleware.verifyToken,
-  userCompletionController.checkUserExists,//404
-  userCompletionController.checkChallengeExistsAndExtractPoints,//404
-  userCompletionController.checkActiveCreatureAndExtractBenefit,//404
+  userCompletionController.checkUserExists,
+  userCompletionController.checkChallengeExistsAndExtractPoints,
+  userCompletionController.checkActiveCreatureAndExtractBenefit,
   userCompletionController.applyCreatureBenefitToPoints,
   userCompletionController.createCompletionRecord,
   userCompletionController.addPoints,
   userCompletionController.incrementEvoChallengeCount,
-  userCompletionController.sendStatus//201
-);
-
-// =====================
-// PARAMETER ROUTES
-// =====================
-// --- ADMIN-ONLY ROUTE ---
-// Use this for the "Edit" button in your Admin Panel
-router.get('/admin/:challenge_id',
-  jwtMiddleware.verifyToken,
-  checkAdminMiddleware.verifyAdminOrRootAdmin, // Optional security
-  userCompletionController.getChallengeById // Gets raw data even if 0 completions
-);
-
-router.get('/:challenge_id',
-  userCompletionController.checkAttempts,//404
-  userCompletionController.getChallengeById//200
+  userCompletionController.sendStatus // 201
 );
 
 router.put('/:challenge_id',
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin,
-  wellnessChallengeController.errorChecks, //400,404,403
-  wellnessChallengeController.updateChallengeById//200
+  wellnessChallengeController.errorChecks, 
+  wellnessChallengeController.updateChallengeById
 );
 
 router.delete('/:challenge_id',
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin,
   userCompletionController.deleteCompletionById,
-  wellnessChallengeController.deleteChallengeById//404,200
+  wellnessChallengeController.deleteChallengeById
 );
 
 module.exports = router;

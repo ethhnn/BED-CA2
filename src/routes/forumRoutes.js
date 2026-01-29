@@ -1,14 +1,20 @@
 const express = require('express');
 const router = express.Router();
+const validationMiddleware = require("../middlewares/validationMiddleware");
 const forumController = require('../controllers/forumController');
 const jwtMiddleware = require('../middlewares/jwtMiddleware');
 
-// Public read access (or protect if you prefer)
-router.get('/', forumController.getAllThreads);
-router.get('/:id', forumController.getThreadDetails);
+/* =========================
+   PUBLIC ROUTES (READ ONLY)
+   ========================= */
 
-// Protected write access
-router.post('/', jwtMiddleware.verifyToken, forumController.createNewThread);
-router.post('/:id/reply', jwtMiddleware.verifyToken, forumController.postReply);
+router.get('/', forumController.getAllThreads);
+router.get('/:id',validationMiddleware.validateIdParam, forumController.getThreadDetails);
+
+/* =========================
+   PROTECTED ROUTES (WRITE)
+   ========================= */
+router.post('/', jwtMiddleware.verifyToken,validationMiddleware.validateThread, forumController.createNewThread);
+router.post('/:id/reply', jwtMiddleware.verifyToken,validationMiddleware.validateIdParam,validationMiddleware.validateReply, forumController.postReply);
 
 module.exports = router;

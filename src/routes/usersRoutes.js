@@ -30,13 +30,44 @@ router.get("/leaderboard/top10",
   userController.getTop10Users //200
 );
 
+
+
+/* =====================
+   /ME ROUTES (AUTH USER)
+   ===================== */
+router.get("/me",
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,//404
+  userController.getUserById//200
+);
+
+router.get("/me/inventory",
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,//404
+  userController.getInventoryByUser//200
+);
+
+router.put("/me/password",
+  jwtMiddleware.verifyToken,
+  attachMeUserIdParam,
+  userController.checkUserExists,
+  bcryptMiddleware.hashPassword, // Hashes the 'password' field in req.body
+  userController.updatePasswordById // New controller method
+);
+
+router.put("/me/icon",
+    jwtMiddleware.verifyToken,
+    userController.updateProfilePic
+);
+
 router.delete("/me",
   jwtMiddleware.verifyToken,
   attachMeUserIdParam,
   userController.checkUserExists,   // uses req.params.user_id
   userController.deleteUserById     // you will implement
 );
-
 // =====================
 // COLLECTION ROUTES
 // =====================
@@ -48,40 +79,15 @@ router.delete("/me",
 router.get('/',
   userController.getAllUser//200
 );
-router.get("/:user_id",
-  userController.checkUserExistsParam, // Ensures the user exists
-  userController.getUserById      // Returns the data
-);
+
 
 // =====================
 // USER-SCOPED SUB-ROUTES
 // =====================
-router.delete("/:user_id/inventory/:item_id", 
-    jwtMiddleware.verifyToken, 
-    checkAdminMiddleware.verifyAdminOrRootAdmin,
-    userController.removeUserItem
-);
-router.put("/:user_id/inventory/:item_id", 
-    jwtMiddleware.verifyToken, 
-    checkAdminMiddleware.verifyAdminOrRootAdmin,
-    userController.updateUserItemQuantity
-);
-// router.get("/me/completions",  //not used
-//   jwtMiddleware.verifyToken,
-//   attachMeUserIdParam,
-//   userController.checkUserExists,//404
-//   userCompletionController.getCompletionsByUserId//200
-// );
 router.get("/:user_id/completions",
   jwtMiddleware.verifyToken,     
   userController.checkUserExists,  
   userCompletionController.getCompletionsByUserId 
-);
-router.get("/me/inventory",
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,//404
-  userController.getInventoryByUser//200
 );
 router.get("/:user_id/inventory",
   jwtMiddleware.verifyToken,
@@ -89,7 +95,16 @@ router.get("/:user_id/inventory",
   userController.checkUserExists,
   userController.getInventoryByUser
 );
-
+router.put("/:user_id/inventory/:item_id", 
+    jwtMiddleware.verifyToken, 
+    checkAdminMiddleware.verifyAdminOrRootAdmin,
+    userController.updateUserItemQuantity
+);
+router.delete("/:user_id/inventory/:item_id", 
+    jwtMiddleware.verifyToken, 
+    checkAdminMiddleware.verifyAdminOrRootAdmin,
+    userController.removeUserItem
+);
 router.put("/:user_id/role",
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin,
@@ -103,32 +118,25 @@ router.put("/:user_id/points",
   userController.checkUserExists,
   userController.updateUserPoints
 );
+// router.get("/me/completions",  //not used
+//   jwtMiddleware.verifyToken,
+//   attachMeUserIdParam,
+//   userController.checkUserExists,//404
+//   userCompletionController.getCompletionsByUserId//200
+// );
 
 // =====================
 // PARAMETER ROUTES
 // =====================
+router.get("/:user_id",
+  userController.checkUserExistsParam, // Ensures the user exists
+  userController.getUserById      // Returns the data
+);
 router.delete("/:user_id",
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin,
   userController.checkUserExists,
   userController.deleteUserById
-);
-router.put("/me/password",
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,
-  bcryptMiddleware.hashPassword, // Hashes the 'password' field in req.body
-  userController.updatePasswordById // New controller method
-);
-router.put("/me/icon",
-    jwtMiddleware.verifyToken,
-    userController.updateProfilePic
-);
-router.get("/me",
-  jwtMiddleware.verifyToken,
-  attachMeUserIdParam,
-  userController.checkUserExists,//404
-  userController.getUserById//200
 );
 // router.put("/:user_id",  //not used
 //   jwtMiddleware.verifyToken,

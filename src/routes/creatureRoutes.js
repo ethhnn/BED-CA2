@@ -36,6 +36,17 @@ router.post("/start",
   creatureController.createStarterCreature//201
 );
 
+router.post("/new",
+  jwtMiddleware.verifyToken,
+  creatureController.validateNewStarterBody,//400
+  creatureController.checkUserExists,//404
+  creatureController.checkCreatureExists,//404
+  creatureController.checkAllOwnedAreStage3,//409
+  creatureController.checkUserDoesNotOwnCreature,//409
+  creatureController.deactivateAllCreatures,
+  creatureController.createNewStarterCreature//201
+);
+
 router.put("/useitem",
   jwtMiddleware.verifyToken,
   creatureController.validateUseItemBody,//400
@@ -59,17 +70,6 @@ router.put("/evolve",
   creatureController.evolveCreature,
   creatureController.resetEvoProgress,
   creatureController.sendEvolveResult//200
-);
-
-router.post("/new",
-  jwtMiddleware.verifyToken,
-  creatureController.validateNewStarterBody,//400
-  creatureController.checkUserExists,//404
-  creatureController.checkCreatureExists,//404
-  creatureController.checkAllOwnedAreStage3,//409
-  creatureController.checkUserDoesNotOwnCreature,//409
-  creatureController.deactivateAllCreatures,
-  creatureController.createNewStarterCreature//201
 );
 
 router.put("/switch",
