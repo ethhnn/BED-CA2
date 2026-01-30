@@ -123,10 +123,12 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 │   ├── models/
 │   ├── middlewares/
 │   ├── services/
-│   └── configs/
+│   ├── configs/
+│   └── app.js
 │
 ├── public/
 │   ├── css/
+│   ├── images/
 │   ├── js/
 │   └── *.html
 │
