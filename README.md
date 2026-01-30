@@ -159,8 +159,12 @@ Create a `.env` file in the root directory:
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
-DB_DATABASE=pet_guardians
-JWT_SECRET=your_secret
+DB_DATABASE=wellness_creatures
+
+JWT_SECRET_KEY=your-secret-key
+JWT_EXPIRES_IN=15m
+JWT_ALGORITHM=HS256
+
 ```
 
 ### 3. Initialize Database
