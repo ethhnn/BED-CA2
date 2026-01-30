@@ -1,7 +1,15 @@
-// public/js/transition.js
-
+/**
+ * Page Transition Script
+ * ----------------------
+ * Adds a smooth fade-out transition when navigating
+ * between internal pages.
+ *
+ * - Intercepts anchor (<a>) link clicks
+ * - Skips external, hash, new-tab, and javascript links
+ * - Applies a CSS fade-out class before navigation
+ */
 document.addEventListener("DOMContentLoaded", () => {
-    // Apply to all links on the page
+    // Select all anchor links on the page
     const links = document.querySelectorAll('a');
 
     links.forEach(link => {
@@ -9,25 +17,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const href = this.getAttribute('href');
             const target = this.getAttribute('target');
 
-            // Logic to determine if we should animate:
-            // 1. Must have an href
-            // 2. Must not be a hash link (#section)
-            // 3. Must not be opening in a new tab (_blank)
-            // 4. Must not be a javascript: void call
+            // Determine whether the link should be animated:
+            // - must have a valid href
+            // - must not be a hash anchor (#section)
+            // - must not open in a new tab
+            // - must not be a javascript: call
             if (!href || href.startsWith('#') || target === '_blank' || href.includes('javascript')) {
                 return;
             }
 
-            // Stop immediate navigation
+            // Prevent immediate navigation
             e.preventDefault();
 
-            // Add the fade-out CSS class to body
+            // Apply fade-out animation class to the page
             document.body.classList.add('fade-out');
 
-            // Wait 400ms (matches CSS transition) then go to the link
+            // Navigate after CSS transition completes
             setTimeout(() => {
                 window.location.href = href;
-            }, 400); 
+            }, 400); // Duration matches CSS transition timing
         });
     });
 });

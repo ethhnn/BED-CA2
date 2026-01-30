@@ -1,11 +1,28 @@
+/**
+ * Shop Page Script
+ * ----------------
+ * Handles in-game shop functionality:
+ * - authentication guard
+ * - loading available shop items
+ * - displaying user wallet (points)
+ * - purchasing items with quantity selection
+ * - showing transaction feedback via custom popups
+ */
+
 document.addEventListener("DOMContentLoaded", function () {
+
+    // ==========================================
+    // 1. AUTH CHECK & DOM REFERENCES
+    // ==========================================
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "loginUser.html"; return; }
 
     const shopGrid = document.getElementById("shop-grid");
     const wallet = document.getElementById("user-wallet");
 
-    // --- CUSTOM POPUP LOGIC ---
+    // ==========================================
+    // 2. CUSTOM ALERT MODAL (SELF-CONTAINED)
+    // ==========================================
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -28,15 +45,18 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Helper to show alert popup
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
-    // --- MAIN SHOP LOGIC ---
+    // ==========================================
+    // 3. LOAD SHOP ITEMS + USER WALLET
+    // ==========================================
     const loadShopData = () => {
-        // Fetch items
+        // Fetch shop items
         fetchMethod(`${currentUrl}/shop/items`, (status, items) => {
             if (status === 200 && Array.isArray(items)) {
                 shopGrid.innerHTML = items.map(item => {
@@ -79,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
                 }).join('');
 
-                // Attach event listeners
+                // Attach buy button handlers
                 document.querySelectorAll('.buy-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         const id = e.target.getAttribute('data-id');
@@ -94,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
 
-        // Fetch user wallet
+        // Fetch and display user points
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
             if (status === 200 && data.user) {
                 wallet.innerText = `${data.user.points ?? 0} PTS`;
@@ -102,8 +122,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
+    // ==========================================
+    // 4. PURCHASE HANDLER
+    // ==========================================
     const handleBuyItem = (id, quantity) => {
-        // Frontend Validation
+        // Front-end quantity validation
         if (!quantity || quantity < 1) {
             showAlert("PLEASE ENTER A VALID QUANTITY (MIN 1).", "INPUT ERROR");
             return;
@@ -119,12 +142,12 @@ document.addEventListener("DOMContentLoaded", function () {
             if (status === 200) {
                 const totalSpent = response.spent_points || "UNKNOWN";
                 showAlert(`PURCHASE SUCCESSFUL! BOUGHT ${quantity} ITEM(S) FOR ${totalSpent} PTS.`, "TRANSACTION COMPLETE");
-                loadShopData(); // Refresh points display
+                loadShopData(); // Refresh wallet + shop
             } else {
                 showAlert("TRANSACTION FAILED: " + (response.message || "ERROR").toUpperCase(), "INSUFFICIENT FUNDS");
             }
         }, "POST", data, token);
     };
-
+    // Initial load
     loadShopData();
 });

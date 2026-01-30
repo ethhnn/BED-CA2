@@ -1,7 +1,15 @@
-// public/js/tutorial.js
-
+/**
+ * Tutorial Script
+ * ---------------
+ * Runs a guided onboarding tutorial for new users on the index/landing page.
+ *
+ * - Highlights key navigation buttons and features step-by-step
+ * - Auto-scrolls to elements when needed
+ * - Uses an overlay + tooltip box UI
+ * - Stores/removes a localStorage flag to prevent repeated tutorial runs
+ */
 const runTutorial = () => {
-    // 1. Definition of steps
+    // 1) Tutorial step definitions (each step points to an element by id)
     const steps = [
         {
             target: 'nav-dex',
@@ -41,9 +49,10 @@ const runTutorial = () => {
         }
     ];
 
-   let currentStepIndex = 0;
+    // Tracks which step is currently being shown
+    let currentStepIndex = 0;
 
-    // 2. Create UI Elements
+    // 2) Create and inject the overlay + tooltip box UI elements
     const overlay = document.createElement('div');
     overlay.className = 'tutorial-overlay';
     document.body.appendChild(overlay);
@@ -52,7 +61,9 @@ const runTutorial = () => {
     box.className = 'tutorial-box';
     document.body.appendChild(box);
 
+    // Shows a specific tutorial step (or ends the tutorial if finished)
     const showStep = (index) => {
+        // If we've shown all steps, close the tutorial
         if (index >= steps.length) {
             endTutorial();
             return;
@@ -61,7 +72,9 @@ const runTutorial = () => {
         const step = steps[index];
         const targetEl = document.getElementById(step.target);
 
-        // Skip optional steps if element doesn't exist/is hidden
+        // If the target element doesn't exist or is hidden:
+        // - skip only if the step is marked optional
+        // - otherwise end the tutorial (prevents UI from breaking)
         if (!targetEl || targetEl.classList.contains('d-none')) {
             if(step.optional) {
                 currentStepIndex++;
@@ -73,10 +86,10 @@ const runTutorial = () => {
             }
         }
 
-        // Cleanup previous highlight
+        // Remove highlight from any previously highlighted element
         document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
 
-        // Scroll logic
+        // Scroll to the target element if needed, then position the tooltip box
         if (step.scroll) {
             targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => positionHighlight(targetEl, step), 500);
@@ -86,10 +99,10 @@ const runTutorial = () => {
         }
     };
 
+    // Highlights the target element and positions the tooltip box beside it
     const positionHighlight = (targetEl, step) => {
-        // --- DYNAMIC LAYER LOGIC ---
-        // If the target is in the Navbar (which is Fixed z-2000), we lower the overlay 
-        // so the Navbar sits ON TOP of the darkness.
+        // Adjust overlay layering:
+        // Navbar is often fixed with a higher z-index, so we keep the overlay below it
         const navbar = targetEl.closest('.navbar');
         if (navbar) {
             overlay.style.zIndex = "1500"; // Below Navbar (2000)
@@ -97,21 +110,21 @@ const runTutorial = () => {
             overlay.style.zIndex = "9998"; // Standard High Z-Index for page items
         }
 
-        // Highlight Target
+        // Highlight the target element and activate the overlay
         targetEl.classList.add('tutorial-highlight');
         overlay.classList.add('active');
 
-        // Position Box
+        // Compute tooltip position relative to the target element
         const rect = targetEl.getBoundingClientRect();
         
         let top = rect.bottom + 15 + window.scrollY;
         let left = rect.left + (rect.width / 2) - (300 / 2) + window.scrollX;
 
-        // Ensure box doesn't go off screen
+        // Prevent the tooltip box from going off-screen
         if (left < 10) left = 10;
         if (left + 320 > window.innerWidth) left = window.innerWidth - 320;
 
-        // Content
+        // Render tooltip content + Next button
         box.innerHTML = `
             <p>${step.text}</p>
             <button class="tutorial-next-btn">NEXT >></button>
@@ -121,18 +134,21 @@ const runTutorial = () => {
         box.style.left = `${left}px`;
         box.classList.add('active');
 
-        // Attach Click Listener
+        // Move to the next step when the user clicks "NEXT"
         box.querySelector('.tutorial-next-btn').onclick = () => {
             currentStepIndex++;
             showStep(currentStepIndex);
         };
     };
 
+    // Ends the tutorial and removes all injected UI + highlight classes
     const endTutorial = () => {
         overlay.classList.remove('active');
         box.classList.remove('active');
+        // Remove highlight from any element
         document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
         
+        // Remove overlay/box after fade-out and clear tutorial flag
         setTimeout(() => {
             overlay.remove();
             box.remove();
@@ -140,7 +156,7 @@ const runTutorial = () => {
         }, 500);
     };
 
-    // Start
+    // Start tutorial (small delay so the page finishes rendering)
     setTimeout(() => {
         showStep(0);
     }, 1000);

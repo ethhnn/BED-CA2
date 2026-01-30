@@ -1,62 +1,91 @@
+/**
+ * Signup Page Script
+ * ------------------
+ * Handles user registration logic:
+ * - prevents default browser validation popups
+ * - performs manual client-side validation
+ * - displays errors using a custom warning card
+ * - submits registration data to the backend
+ * - stores JWT token on successful signup
+ */
+
 document.addEventListener("DOMContentLoaded", function () {
+  // ==========================================
+  // 1. DOM ELEMENT REFERENCES
+  // ==========================================
   const signupForm = document.getElementById("signupForm");
   const warningCard = document.getElementById("warningCard");
   const warningText = document.getElementById("warningText");
 
-  // This stops standard browser "bubble" pop-ups so your custom card shows instead
+  // ==========================================
+  // 2. DISABLE DEFAULT BROWSER VALIDATION UI
+  // ==========================================
+  // Prevents native browser "bubble" tooltips so
+  // the custom 8-bit warning card is used instead
   signupForm.addEventListener("invalid", (e) => {
       e.preventDefault();
   }, true);
 
+  // ==========================================
+  // 3. FORM SUBMISSION HANDLER
+  // ==========================================
   signupForm.addEventListener("submit", function (event) {
     event.preventDefault();
     
-    // Always hide card at start of submit to clear old errors
+    // Always reset warning state before new attempt
     warningCard.classList.add("d-none");
 
+    // Collect and sanitise user input
     const username = document.getElementById("username").value.trim();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
-    // --- MANUAL VALIDATION (Triggers the 8-bit Card) ---
+    // ==========================================
+    // 4. MANUAL CLIENT-SIDE VALIDATION
+    // ==========================================
+    // Check for missing fields
     if (!username || !email || !password || !confirmPassword) {
       warningCard.classList.remove("d-none");
       warningText.innerText = "DATA MISSING: FILL ALL TERMINAL FIELDS.";
       return;
     }
 
-    // Email format check
+    // Basic email format validation
     if (!email.includes("@")) {
       warningCard.classList.remove("d-none");
       warningText.innerText = "INVALID EMAIL: SECTOR NOT RECOGNIZED.";
       return;
     }
 
-    // Password matching
+    // Password match validation
     if (password !== confirmPassword) {
       warningCard.classList.remove("d-none");
       warningText.innerText = "PASSWORDS DO NOT MATCH!";
       return;
     }
 
-    // Minimum password length matching backend requirements
+    // Enforce backend password length requirement
     if (password.length < 8) {
       warningCard.classList.remove("d-none");
       warningText.innerText = "SECURITY ERROR: PASSWORD TOO SHORT (MIN 8).";
       return;
     }
 
+    // ==========================================
+    // 5. SEND REGISTRATION REQUEST
+    // ==========================================
     const data = { username, email, password };
 
     const callback = (responseStatus, responseData) => {
       if (responseStatus == 200 || responseStatus == 201) {
+        // Store JWT token and redirect on success
         if (responseData.token) {
           localStorage.setItem("token", responseData.token);
           window.location.href = "index.html";
         }
       } else {
-        // Show server-side errors (e.g., User already exists) in the card
+        // Display backend validation errors (e.g. duplicate user)
         warningCard.classList.remove("d-none");
         warningText.innerText = responseData.message || "REGISTRATION FAILED.";
       }

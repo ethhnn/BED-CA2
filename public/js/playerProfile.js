@@ -1,23 +1,35 @@
-// public/js/playerProfile.js
-
+/**
+ * Player Profile Page Script
+ * --------------------------
+ * Displays another user's public profile:
+ * - fetches and displays user stats (username, role, points)
+ * - shows the user's creature collection
+ * - loads challenge completion history with pagination
+ *
+ * Profile is identified via URL query parameter (?id=).
+ */
 document.addEventListener("DOMContentLoaded", function () {
+    // Extract user ID from URL query string
     const urlParams = new URLSearchParams(window.location.search);
     const userId = urlParams.get('id'); 
     const token = localStorage.getItem("token");
 
-    // Pagination Variables
+    // Pagination state for completion history
     let allCompletions = [];
     let currentCount = 0;
     const itemsPerPage = 4;
     const historyList = document.getElementById("completion-list");
     const loadMoreBtn = document.getElementById("load-more-btn");
 
+    // Redirect if no valid user ID is provided
     if (!userId || userId === "undefined" || userId === "null") {
         window.location.href = "index.html";
         return;
     }
 
-    // 1. Fetch User Stats
+    // ======================================
+    // 1. FETCH USER PROFILE INFORMATION
+    // ======================================
     fetchMethod(`${currentUrl}/users/${userId}`, (status, data) => {
         const user = Array.isArray(data) ? data[0] : data;
 
@@ -30,7 +42,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }, "GET", null, token);
 
-    // 2. Fetch Full Collection
+    // ======================================
+    // 2. FETCH USER CREATURE COLLECTION
+    // ======================================
     fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, data) => {
         const list = document.getElementById("creature-list");
         list.innerHTML = ""; 
@@ -60,7 +74,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }, "GET", null, token, true);
 
-    // 3. Fetch Completion History (With Pagination)
+    // ======================================
+    // 3. FETCH COMPLETION HISTORY (PAGINATED)
+    // ======================================
     fetchMethod(`${currentUrl}/users/${userId}/completions`, (status, data) => {
         historyList.innerHTML = "";
 
@@ -68,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function () {
             allCompletions = data; // Store all data
             renderNextBatch();     // Render first batch
             
-            // Show load more button if we have more than 4 items
+            // Show "Load More" button if needed
             if (allCompletions.length > itemsPerPage) {
                 loadMoreBtn.classList.remove("d-none");
                 loadMoreBtn.addEventListener("click", renderNextBatch);
@@ -83,14 +99,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }, "GET", null, token, true);
 
-    // Helper: Render Next 4 Items
+    // ======================================
+    // HELPER: RENDER NEXT BATCH OF HISTORY
+    // ======================================
     function renderNextBatch() {
         const nextItems = allCompletions.slice(currentCount, currentCount + itemsPerPage);
         
         nextItems.forEach(log => {
             const date = new Date(log.completed_at).toLocaleDateString();
-            
-            // UPDATED: Changed date class to 'text-white' and notes class to 'text-white' for brightness
             const row = `
             <tr class="leaderboard-row">
                 <td class="text-white small" style="opacity: 0.9;">${date}</td>
@@ -105,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         currentCount += nextItems.length;
 
-        // Hide button if no more items to show
+        // Hide button when all records are shown
         if (currentCount >= allCompletions.length) {
             loadMoreBtn.classList.add("d-none");
         }

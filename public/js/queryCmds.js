@@ -1,26 +1,55 @@
-// public/js/queryCmds.js
+/**
+ * Global Fetch Utility (queryCmds.js)
+ * ----------------------------------
+ * Centralised wrapper for all API requests.
+ *
+ * Responsibilities:
+ * - standardise fetch calls (headers, method, body)
+ * - attach JWT token when provided
+ * - globally handle 401 / 403 session expiry
+ * - optionally suppress global auth handling for specific pages
+ *
+ * Also injects a session-timeout modal when authentication expires.
+ */
+// Prevents multiple timeout modals from appearing at once
 let isShowingTimeout = false; 
 
-// UPDATED: Added 'suppressGlobalAuth' parameter at the end (defaults to false)
+/**
+ * fetchMethod
+ * -----------
+ * Wrapper around fetch() used across the entire frontend.
+ *
+ * @param {string} url - API endpoint
+ * @param {function} callback - handler for (status, responseData)
+ * @param {string} method - HTTP method (default: GET)
+ * @param {object|null} data - request body payload
+ * @param {string|null} token - JWT token (optional)
+ * @param {boolean} suppressGlobalAuth - disables global 401/403 handling if true
+ */
 function fetchMethod(url, callback, method = "GET", data = null, token = null, suppressGlobalAuth = false) {
+  // Build request headers
   const headers = {};
   if (data) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = "Bearer " + token;
 
+  // Configure fetch options
   const options = { method: method.toUpperCase(), headers };
   if (options.method !== "GET" && data !== null) options.body = JSON.stringify(data);
 
   fetch(url, options)
     .then((response) => {
       const isLoginEndpoint = url.includes("/login");
+      // Attempt to parse JSON response safely
       const parseJson = response.json().then((json) => json).catch(() => ({}));
 
       parseJson.then((responseData) => {
         
-        // --- UPDATED LOGIC TO TRIGGER ON ANY PAGE ---
+        // =====================================
+        // GLOBAL AUTH HANDLING (401 / 403)
+        // =====================================
         if (!isLoginEndpoint && (response.status === 401 || response.status === 403)) {
           
-          // NEW CHECK: If suppressGlobalAuth is true, skip the modal and let the page handle it
+          // Allow page-level handling if suppression is enabled
           if (suppressGlobalAuth) {
               callback(response.status, responseData);
               return;
@@ -29,7 +58,7 @@ function fetchMethod(url, callback, method = "GET", data = null, token = null, s
           console.warn("Unauthorized request. Triggering session timeout modal...");
           localStorage.removeItem("token");
 
-          // Only skip if already on the login page (to avoid a loop)
+          // Avoid infinite redirect loop on login page
           const isLoginPage = window.location.pathname.includes("loginUser.html");
 
           if (!isLoginPage && !isShowingTimeout) {
@@ -38,8 +67,8 @@ function fetchMethod(url, callback, method = "GET", data = null, token = null, s
           }
           return; 
         }
-        // --- END UPDATED LOGIC ---
 
+        // Normal response flow
         callback(response.status, responseData);
       });
     })
@@ -49,7 +78,12 @@ function fetchMethod(url, callback, method = "GET", data = null, token = null, s
     });
 }
 
-// Function to inject and show the 8-bit modal
+/**
+ * showSessionModal
+ * ----------------
+ * Injects and displays a full-screen session timeout modal.
+ * Forces user to re-authenticate after token expiration.
+ */
 function showSessionModal() {
     const modalHtml = `
         <div id="session-modal-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; display:flex; align-items:center; justify-content:center; image-rendering:pixelated; pointer-events: all;">
@@ -60,9 +94,10 @@ function showSessionModal() {
             </div>
         </div>
     `;
+    // Inject modal into DOM
     document.body.insertAdjacentHTML('beforeend', modalHtml);
 
-    // FIX: Add event listener via JavaScript instead of inline HTML
+    // Redirect user back to login on confirmation
     const loginBtn = document.getElementById("timeout-login-btn");
     if (loginBtn) {
         loginBtn.addEventListener("click", function() {

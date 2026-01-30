@@ -1,4 +1,24 @@
+/**
+ * User Profile Page Script
+ * ------------------------
+ * Handles all user profile features after login:
+ * - authentication guard (redirects to login if no token)
+ * - loads user info (username, points, profile picture)
+ * - loads active creature + evolution / next companion UI
+ * - loads completion logs with "load more" pagination
+ * - updates username
+ * - updates password (then forces re-login)
+ * - changes profile picture (PFP)
+ * - chooses next companion after reaching max stage
+ * - deletes account with confirmation
+ *
+ * Uses Bootstrap modals + custom alert/confirm popups.
+ */
+
 document.addEventListener("DOMContentLoaded", function () {
+    // =========================
+    // 1) AUTH GUARD + VARIABLES
+    // =========================
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "loginUser.html"; return; }
 
@@ -7,8 +27,11 @@ document.addEventListener("DOMContentLoaded", function () {
     let allLogs = []; 
     let visibleCount = 13; 
 
-    // --- CUSTOM POPUP LOGIC (Includes Confirmation) ---
+    // ==========================================
+    // 2) CUSTOM POPUP SYSTEM (ALERT + CONFIRM)
+    // ==========================================
     const injectModals = () => {
+        // Inject only once (shared across pages)
         if (!document.getElementById('localAlertModal')) {
             const html = `
             <div class="modal fade" id="localAlertModal" tabindex="-1" style="z-index: 10000;">
@@ -45,17 +68,19 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Show 1-button alert modal
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
+    // Show confirm modal and run callback if user presses "PROCEED"
     const showConfirm = (msg, onConfirm) => {
         document.getElementById('localConfirmBody').innerText = msg.toUpperCase();
         const yesBtn = document.getElementById('localConfirmYesBtn');
         
-        // Remove old listeners by cloning
+        // Remove old listeners by cloning the button
         const newBtn = yesBtn.cloneNode(true);
         yesBtn.parentNode.replaceChild(newBtn, yesBtn);
         
@@ -68,11 +93,15 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     };
 
-    // --- MAIN LOGIC ---
+    // =========================
+    // 3) LOAD USER + UI SETUP
+    // =========================
     const loadUserData = () => {
+        // Fetch current user (JWT-protected)
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
             if (status === 200 && data.user) {
                 const user = data.user;
+                // Fill user info
                 const displayUser = document.getElementById("display-username");
                 const displayPoints = document.getElementById("display-points");
                 const editUsernameInput = document.getElementById("edit-username");
@@ -82,26 +111,32 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (displayPoints) displayPoints.innerText = `${user.points ?? 0} PTS`;
                 if (editUsernameInput) editUsernameInput.value = user.username;
                 
+                // Set profile picture preview
                 if (profilePic) {
                     const iconId = user.profile_pic || 1; 
                     profilePic.src = `images/pfp_${iconId}.png`;
                 }
                 
+                // Load creature + logs
                 loadActiveCreature(user.user_id);
                 loadCompletionLogs();
             }
         }, "GET", null, token);
     };
 
+    // =======================================
+    // 4) ACTIVE CREATURE DISPLAY + EVOLUTION
+    // =======================================
     const loadActiveCreature = (userId) => {
         fetchMethod(`${currentUrl}/creature/${userId}`, (status, creature) => {
             const container = document.getElementById("active-creature-container");
-            const evoControls = document.getElementById("evolution-controls"); 
-            const nextControls = document.getElementById("next-companion-controls");
+            const evoControls = document.getElementById("evolution-controls"); // evolve button block
+            const nextControls = document.getElementById("next-companion-controls");// next companion block
             
             if (status === 200 && creature) {
                 const imageName = `${creature.name.toLowerCase()}_${creature.stage}`;
                 
+                // Render active creature card
                 if (container) {
                     container.innerHTML = `
                         <img src="images/${imageName}.png" 
@@ -117,6 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                 }
 
+                // Toggle controls based on stage (stage 3 -> allow choosing new companion)
                 if (creature.stage < 3) {
                     if (evoControls) evoControls.classList.remove("d-none");
                     if (nextControls) nextControls.classList.add("d-none");
@@ -126,6 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             } else {
+                // No active creature -> hide controls
                 if (container) container.innerHTML = `<p class="small text-muted">NO ACTIVE CREATURE FOUND</p>`;
                 if (evoControls) evoControls.classList.add("d-none");
                 if (nextControls) nextControls.classList.add("d-none");
@@ -133,6 +170,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
+    // ==========================================
+    // 5) COMPLETION LOGS (PAGINATION: LOAD MORE)
+    // ==========================================
     const renderLogs = () => {
         const tableBody = document.getElementById("completion-log-body");
         const loadMoreBtnContainer = document.getElementById("load-more-container");
@@ -144,6 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (tableBody) {
             if (logsToShow.length > 0) {
                 tableBody.innerHTML = logsToShow.map(log => {
+                    // Split "Title - Description" format into 2 columns
                     const parts = (log.description || "").split(' - ');
                     const title = parts[0] || "UNKNOWN";
                     const descriptionText = parts[1] || "N/A";
@@ -163,6 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
+        // Show/Hide the "Load More" container
         if (loadMoreBtnContainer) {
             if (visibleCount < allLogs.length) {
                 loadMoreBtnContainer.classList.remove("d-none");
@@ -181,14 +223,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
+
+    // ======================
+    // 6) UPDATE USERNAME
+    // ======================
     const updateProfileBtn = document.getElementById("update-profile-btn");
     if (updateProfileBtn) {
         updateProfileBtn.addEventListener("click", function() {
             const newUsernameInput = document.getElementById("edit-username");
             const newUsername = newUsernameInput ? newUsernameInput.value.trim() : "";
             
+            // Clear previous warning
             if (warningCard) warningCard.classList.add("d-none");
 
+            // Front-end validation
             if (!newUsername) {
                 if (warningCard && warningText) {
                     warningCard.classList.remove("d-none");
@@ -197,6 +245,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // Get current points first (your backend expects username+points payload)  
             fetchMethod(`${currentUrl}/auth/me`, function(s, d) {
                 if (s === 200 && d.user) {
                     const updateData = { 
@@ -204,6 +253,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         points: d.user.points 
                     };
                     
+                    // Update profile
                     fetchMethod(`${currentUrl}/users/me`, function(status, response) {
                         if (status === 200) {
                             location.reload(); 
@@ -219,6 +269,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // ======================
+    // 7) EVOLVE CREATURE
+    // ======================
     const evolveBtn = document.getElementById("evolve-btn");
     if (evolveBtn) {
         evolveBtn.addEventListener("click", function() {
@@ -238,6 +291,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    
+    // ======================
+    // 8) UPDATE PASSWORD
+    // ======================
     const updatePasswordBtn = document.getElementById("update-password-btn");
     if (updatePasswordBtn) {
         updatePasswordBtn.addEventListener("click", function() {
@@ -248,6 +305,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (warningCard) warningCard.classList.add("d-none");
 
+            // Front-end validation
             if (!password || !confirmPassword) {
                 if (warningCard && warningText) {
                     warningCard.classList.remove("d-none");
@@ -272,9 +330,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // Update password (backend hashes it via middleware)
             fetchMethod(`${currentUrl}/users/me/password`, function(status, response) {
                 if (status === 200) {
-                    // REPLACED ALERT WITH CUSTOM POPUP
                     showAlert("PASSWORD UPDATED. PLEASE RE-AUTHENTICATE.", "SECURITY UPDATE");
                     setTimeout(() => {
                         localStorage.removeItem("token");
@@ -290,9 +348,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // ==================================
+    // 9) NEXT COMPANION (STAGE 3 ONLY)
+    // ==================================
     const nextCompanionBtn = document.getElementById("next-companion-btn");
     if (nextCompanionBtn) {
         nextCompanionBtn.addEventListener("click", function() {
+            // Load creature options for selection carousel
             fetchMethod(`${currentUrl}/creature`, (status, creatures) => {
                 if (status === 200) {
                     const carouselInner = document.getElementById("starter-carousel-inner");
@@ -339,7 +401,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         document.querySelectorAll(".choose-next-btn").forEach(btn => {
                             btn.addEventListener("click", function() {
                                 const creatureId = this.getAttribute("data-id");
-                                // REPLACED CONFIRM
                                 showConfirm("ARE YOU SURE YOU WANT THIS COMPANION?", () => {
                                     confirmNextCompanion(creatureId);
                                 });
@@ -351,6 +412,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Send chosen next companion to backend
     const confirmNextCompanion = (creatureId) => {
         const data = { creature_id: creatureId };
         const modalError = document.getElementById("modal-error");
@@ -369,6 +431,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "POST", data, token);
     };
 
+    // ======================
+    // 10) LOAD MORE LOGS
+    // ======================
     const loadMoreBtn = document.getElementById("load-more-btn");
     if (loadMoreBtn) {
         loadMoreBtn.addEventListener("click", function() {
@@ -377,6 +442,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // ======================
+    // 11) CHANGE PROFILE PIC
+    // ======================
     const changePfpBtn = document.getElementById("change-pfp-btn");
     if (changePfpBtn) {
         changePfpBtn.addEventListener("click", function() {
@@ -387,6 +455,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Clicking any pfp-option sends selection to backend
     document.querySelectorAll(".pfp-option").forEach(img => {
         img.addEventListener("click", function() {
             const selectedId = this.getAttribute("data-id");
@@ -407,15 +476,16 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // ======================
+    // 12) DELETE ACCOUNT
+    // ======================
     const deleteAccountBtn = document.getElementById("delete-account-btn");
     if (deleteAccountBtn) {
         deleteAccountBtn.addEventListener("click", function() {
-            // REPLACED CONFIRM WITH CUSTOM POPUP
             showConfirm("WARNING: DELETE ACCOUNT PERMANENTLY? THIS CANNOT BE UNDONE.", () => {
                 
                 fetchMethod(`${currentUrl}/users/me`, (status, response) => {
                     if (status === 204 || status === 200) {
-                        // REPLACED ALERT WITH CUSTOM POPUP
                         showAlert("ACCOUNT DELETED. GOODBYE.", "SYSTEM");
                         setTimeout(() => {
                             localStorage.removeItem("token");
@@ -432,5 +502,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // ======================
+    // 13) INIT PAGE LOAD
+    // ======================
     loadUserData();
 });
