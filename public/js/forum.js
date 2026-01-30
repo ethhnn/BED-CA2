@@ -1,3 +1,17 @@
+/**
+ * Forum Page Script
+ * -----------------
+ * Handles forum functionality:
+ * - authentication guard
+ * - loading discussion threads
+ * - viewing a thread with replies
+ * - posting new replies
+ * - creating new threads
+ *
+ * Uses Bootstrap modals for discussion view and custom alerts.
+ */
+
+// Block access if user is not authenticated
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
 
@@ -7,12 +21,13 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    // Track currently opened thread in modal
     let currentThreadId = null;
 
-    // --- DOM ELEMENTS ---
+    // Cache commonly used DOM elements
     const threadsContainer = document.getElementById("threads-container");
     
-    // Modal Elements
+    // Bootstrap discussion modal elements
     const discussionModalEl = document.getElementById('discussionModal');
     const discussionModal = new bootstrap.Modal(discussionModalEl);
 
@@ -22,7 +37,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const replyInput = document.getElementById("modal-reply-input");
     const replyBtn = document.getElementById("modal-reply-btn");
 
-    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    // ==========================
+    // CUSTOM ALERT MODAL SYSTEM
+    // ==========================
+
+    // Injects a reusable alert modal into the DOM (only once)
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -45,13 +64,14 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Display alert message using custom modal
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
-    // --- LOAD THREADS ---
+    // Fetch and render all forum threads
     function loadThreads() {
         fetchMethod(`${currentUrl}/api/forum`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
@@ -59,9 +79,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     threadsContainer.innerHTML = '<p class="text-white text-center w-100">NO THREADS FOUND. BE THE FIRST.</p>';
                     return;
                 }
-                
-                // 1. Generate HTML
-                // Added styles to h5 to force wrapping in the list view
                 threadsContainer.innerHTML = data.map(t => `
                     <div class="col-12">
                         <div class="profile-card p-3 d-flex flex-column hover-effect thread-card" 
@@ -89,7 +106,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `).join('');
 
-                // 2. Attach Event Listeners
                 document.querySelectorAll('.thread-card').forEach(card => {
                     card.addEventListener('click', function() {
                         const id = this.getAttribute('data-id');
@@ -103,11 +119,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET");
     }
 
-    // --- OPEN DISCUSSION MODAL ---
+    // Open a discussion modal for a specific thread
     const openThread = (id) => {
         currentThreadId = id;
         
-        // Reset Modal State
+        // Reset modal state and show loading spinner
         modalTitle.innerText = "LOADING...";
         modalMeta.innerText = "";
         modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-info" role="status"></div></div>';
@@ -124,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET");
     };
 
-    // --- RENDER FUNCTION (OP + REPLIES) ---
+    // Render thread content and all replies inside the modal
     function renderDiscussion(data) {
         // Enforce word break on the Modal Title
         modalTitle.style.wordBreak = "break-word";
@@ -133,8 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
         
         modalMeta.innerHTML = `HOST: <span class="text-white">${data.username.toUpperCase()}</span> | DATE: ${new Date(data.created_at).toLocaleString()}`;
 
-        // 1. Original Post
-        // Added overflow-wrap and word-break to the main content container
+        // Original post content
         let html = `
             <div class="mb-4 pb-3 border-bottom border-secondary" style="overflow-wrap: anywhere; word-break: break-word;">
                 <p class="text-white lead" style="white-space: pre-wrap; font-size: 14px; margin-bottom: 0;">${data.content}</p>
@@ -142,7 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <h6 class="text-cyber mb-3 small">TRANSMISSION LOGS:</h6>
         `;
 
-        // 2. Replies
+        // Replies section
         if (data.replies && data.replies.length > 0) {
             html += `<div class="d-flex flex-column gap-3">`;
             html += data.replies.map(r => `
@@ -167,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 100);
     }
 
-    // --- SUBMIT REPLY ---
+    // Handle reply submission for the current thread
     if (replyBtn) {
         replyBtn.addEventListener("click", () => {
             const content = replyInput.value.trim();
@@ -177,7 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // Disable button briefly
+            // Disable button temporarily to prevent duplicate submissions
             replyBtn.disabled = true;
             replyBtn.innerText = "...";
 
@@ -202,7 +217,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // --- CREATE THREAD ---
+    // Handle creation of a new forum thread
     const submitThreadBtn = document.getElementById("submit-thread-btn");
     if (submitThreadBtn) {
         submitThreadBtn.addEventListener("click", () => {
@@ -224,6 +239,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Init
+    // Initial forum load
     loadThreads();
 });

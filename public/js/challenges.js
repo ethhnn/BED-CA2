@@ -1,11 +1,29 @@
+/**
+ * Challenge Dashboard Script
+ * --------------------------
+ * Handles the user challenge interface:
+ * - authentication guard
+ * - loading available challenges
+ * - completing challenges
+ * - viewing completion logs
+ * - updating user points display
+ *
+ * Requires a valid JWT token.
+ */
+
+// Block access if user is not authenticated
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     if (!token) { window.location.href = "loginUser.html"; return; }
 
+    // Cache commonly used DOM elements
     const listContainer = document.getElementById("challenge-list");
     const wallet = document.getElementById("user-wallet");
 
-    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    // ==========================
+    // CUSTOM ALERT MODAL SYSTEM
+    // ==========================
+    // Injects a reusable Bootstrap alert modal into the page
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -28,14 +46,14 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Display alert message using custom modal
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
-    // --- MAIN LOGIC ---
-    // Helper to fetch and update the point display
+    // Fetch current user info and update points display
     const loadUserPoints = () => {
         fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
             if (status === 200 && data.user) {
@@ -44,12 +62,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // Helper to load available challenges
+    // Fetch and render all available challenges
     const loadChallenges = () => {
         fetchMethod(`${currentUrl}/challenges`, (status, data) => {
             if (status === 200 && Array.isArray(data)) {
                 listContainer.innerHTML = data.map(challenge => {
-                    // Default to pfp_1 if null
+                    // Fallback to default profile icon if creator has none
                     const iconId = challenge.profile_pic || 1; 
                     
                     return `
@@ -101,14 +119,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `}).join('');
 
-                // Attach listeners for Complete
+                // Attach completion handlers
                 document.querySelectorAll('.complete-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         handleChallengeCompletion(e.target.getAttribute('data-id'));
                     });
                 });
 
-                // Attach listeners for View Attempts
+                // Attach log viewing handlers
                 document.querySelectorAll('.view-attempts-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         viewAttempts(e.target.getAttribute('data-id'));
@@ -118,25 +136,25 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // Corrected function for completion logic
+    // Submit challenge completion and refresh UI
     const handleChallengeCompletion = (id) => {
         const detailsInput = document.getElementById(`details-${id}`);
         const details = detailsInput.value.trim() || "COMPLETED VIA TERMINAL";
 
         fetchMethod(`${currentUrl}/challenges/${id}`, (status, response) => {
             if (status === 201) {
-                // REPLACED ALERT WITH CUSTOM POPUP
+                //CUSTOM POPUP
                 showAlert(`CHALLENGE LOGGED: ${details}`, "MISSION SUCCESS");
                 loadUserPoints();
                 loadChallenges(); 
             } else {
-                // REPLACED ALERT WITH CUSTOM POPUP
+                //CUSTOM POPUP
                 showAlert("ERROR: " + (response.message || "COULD NOT LOG COMPLETION"), "MISSION FAILED");
             }
         }, "POST", { details }, token);
     };
 
-    // Function to View Attempts via Modal
+    // Fetch and display completion history for a challenge
     const viewAttempts = (id) => {
         const modalBody = document.getElementById("attempts-list-body");
         modalBody.innerHTML = '<p class="text-muted text-center mt-3">LOADING DATA...</p>';
@@ -170,7 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // Initial Load
+    // Initial page load
     loadUserPoints();
     loadChallenges();
 });

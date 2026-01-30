@@ -1,3 +1,17 @@
+/**
+ * Admin Dashboard Script
+ * ----------------------
+ * Handles all admin-side functionality:
+ * - authentication guard
+ * - challenge management (CRUD)
+ * - user management (roles, points, deletion)
+ * - inventory viewing and editing
+ * - custom alert & confirm modals
+ *
+ * Requires a valid JWT token.
+ */
+
+// Block access if user is not authenticated
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -7,7 +21,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let currentUser = null;
 
-    // --- CUSTOM POPUP LOGIC ---
+    // ==========================
+    // CUSTOM ALERT / CONFIRM UI
+    // ==========================
+    // Injects reusable Bootstrap modals for alerts & confirmations
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -45,12 +62,14 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Show system alert modal
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
+    // Show confirmation modal with callback on approval
     const showConfirm = (msg, onConfirm) => {
         document.getElementById('localConfirmBody').innerText = msg.toUpperCase();
         const yesBtn = document.getElementById('localConfirmYesBtn');
@@ -64,7 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     };
 
-    // 1. FETCH CURRENT USER
+    // Fetch current logged-in user info (used for role-based access)
     fetchMethod(`${currentUrl}/auth/me`, (status, data) => {
         if (status === 200) {
             currentUser = data.user ? data.user : data;
@@ -75,6 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }, "GET", null, token);
 
+    // Initialize admin dashboard after successful authentication
     function initAdminPage() {
         // --- TABS ---
         const tabButtons = document.querySelectorAll('.tab-btn');
@@ -108,7 +128,10 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         };
 
-        // --- LOAD CHALLENGES ---
+        // ==========================
+        // CHALLENGE MANAGEMENT
+        // ==========================
+        // Fetch and render all wellness challenges
         const loadChallenges = () => {
             const container = document.getElementById("challenge-list-container");
             container.innerHTML = '<p class="text-muted">LOADING DATA...</p>';
@@ -141,7 +164,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
-        // --- CREATE CHALLENGE ---
+        // Create a new challenge
         const createForm = document.getElementById("create-challenge-form");
         if (createForm) {
             createForm.addEventListener("submit", function(e) {
@@ -169,6 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
+        // Delete challenge with confirmation
         const deleteChallenge = (id) => {
             showConfirm("DELETE THIS CHALLENGE PERMANENTLY?", () => {
                 fetchMethod(`${currentUrl}/challenges/${id}`, (status, data) => {
@@ -178,6 +202,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         };
 
+        // Open edit modal for selected challenge
         const openEditModal = (id) => {
             document.getElementById("editWarningCard").classList.add("d-none");
             fetchMethod(`${currentUrl}/challenges/admin/${id}`, (status, data) => {
@@ -217,7 +242,10 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        // --- USER MANAGEMENT ---
+        // ==========================
+        // USER MANAGEMENT (ADMIN)
+        // ==========================
+        // Fetch and display all users with role-based controls
         const loadUsers = () => {
             const tbody = document.getElementById("user-list-body");
             tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">LOADING USERS...</td></tr>';
@@ -321,6 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
+        // Permanently delete a user (admin/rootadmin only)
         const deleteUser = (id) => {
             showConfirm("WARNING: DELETE USER PERMANENTLY? THIS CANNOT BE UNDONE.", () => {
                 fetchMethod(`${currentUrl}/users/${id}`, (status, data) => {
@@ -334,6 +363,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         };
 
+        // Update user role (admin/rootadmin only)
         const updateUserRole = (id, role) => {
             fetchMethod(`${currentUrl}/users/${id}/role`, (status, data) => {
                 if (status === 200) {
@@ -345,6 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "PUT", { role: role }, token);
         };
 
+        // Update user points manually
         const updateUserPoints = (id, points) => {
             fetchMethod(`${currentUrl}/users/${id}/points`, (status, data) => {
                 if (status === 200) {
@@ -356,7 +387,10 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "PUT", { points: points }, token);
         };
 
-        // --- INVENTORY LOGIC ---
+        // ==========================
+        // INVENTORY MANAGEMENT
+        // ==========================
+        // View and manage a user's inventory
         const viewInventory = (id, username) => {
             document.getElementById("inv-modal-title").innerText = `INVENTORY: ${username.toUpperCase()}`;
             const container = document.getElementById("admin-inventory-grid");
@@ -405,6 +439,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "GET", null, token);
         };
 
+        // Update quantity of a specific inventory item
         const updateItemQty = (userId, itemId, quantity) => {
             const data = { quantity: quantity };
             fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, response) => {
@@ -418,6 +453,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }, "PUT", data, token);
         };
 
+        // Remove item from user's inventory
         const removeItem = (userId, itemId) => {
             showConfirm("REMOVE ITEM FROM USER INVENTORY?", () => {
                 fetchMethod(`${currentUrl}/users/${userId}/inventory/${itemId}`, (status, data) => {
@@ -431,6 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         };
 
+        // Initial data load
         loadChallenges();
         loadUsers();
     }

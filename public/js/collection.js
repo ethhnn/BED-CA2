@@ -1,3 +1,15 @@
+/**
+ * Creature Collection Script
+ * --------------------------
+ * Displays the user's owned creatures and allows switching the active creature.
+ * Flow:
+ * - authentication guard (token required)
+ * - fetch current user (/auth/me)
+ * - fetch creature collection (/creature/all/:userId)
+ * - render creature cards + active indicator
+ * - allow switching active creature via /creature/switch
+ */
+
 document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     const grid = document.getElementById("collection-grid");
@@ -7,7 +19,11 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    // ==========================
+    // CUSTOM ALERT MODAL SYSTEM
+    // ==========================
+
+    // Injects a reusable Bootstrap alert modal into the page
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -30,14 +46,17 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Show alert message using custom modal
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
-    // --- MAIN LOGIC ---
-    // 2. Fetch User ID -> Then Fetch Creatures
+    // ==========================
+    // MAIN PAGE FLOW
+    // ==========================
+    // Fetch current logged-in user to obtain user_id, then load their creature collection
     fetchMethod(`${currentUrl}/auth/me`, (status, userData) => {
         if (status === 200 && userData.user) {
             loadCollection(userData.user.user_id);
@@ -47,7 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }, "GET", null, token);
 
-    // 3. Load Creatures
+    // Fetch all creatures owned by the user
     const loadCollection = (userId) => {
         fetchMethod(`${currentUrl}/creature/all/${userId}`, (status, creatures) => {
             if (status === 200) {
@@ -58,10 +77,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 4. Render Logic
+    // Render creature cards + active status + action buttons
     const renderCreatures = (creatures) => {
         grid.innerHTML = "";
 
+        // Handle empty collection
         if (creatures.length === 0) {
             grid.innerHTML = `<div class="col-12 text-center"><p class="text-muted">YOU HAVE NO COMPANIONS YET.</p></div>`;
             return;
@@ -69,10 +89,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         creatures.forEach(creature => {
             const isActive = creature.is_active === 1;
+
+            // Build button UI depending on whether creature is active
             const btnHtml = isActive 
                 ? `<button class="btn-pixel btn-blue w-100 disabled" style="opacity:0.5; cursor:default;">ACTIVE</button>`
                 : `<button class="btn-pixel w-100 switch-btn" data-id="${creature.creature_id}">MAKE ACTIVE</button>`;
             
+            // Convert benefit_type into readable text for display
             const powerName = (creature.benefit_type || "NONE").replace(/_/g, " ");
             const val2 = creature.stage2_value || 0;
             const val3 = creature.stage3_value || 0;
@@ -110,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
             grid.innerHTML += html;
         });
 
-        // Attach Event Listeners to Switch Buttons
+        // Attach click handlers for switching active creature
         document.querySelectorAll(".switch-btn").forEach(btn => {
             btn.addEventListener("click", function() {
                 const creatureId = this.getAttribute("data-id");
@@ -119,18 +142,18 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     };
 
-    // 5. Switch Action
+    // Switch the user's active creature (backend will deactivate others automatically)
     const switchCreature = (creatureId) => {
         const data = { creature_id: creatureId };
 
         fetchMethod(`${currentUrl}/creature/switch`, (status, response) => {
             if (status === 200) {
-                // REPLACED ALERT
+                
                 showAlert("COMPANION SWITCHED SUCCESSFULLY!", "SYSTEM UPDATE");
-                // Small delay to let the user read the popup before reloading
+                // Delay refresh to allow user to read popup before re-rendering UI
                 setTimeout(() => window.location.reload(), 1500);
             } else {
-                // REPLACED ALERT
+                
                 showAlert("ERROR: " + (response.message || "COULD NOT SWITCH"), "ERROR");
             }
         }, "PUT", data, token);
