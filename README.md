@@ -1,4 +1,4 @@
-# 🐾 Wellness Creatures – Gamified Wellness Platform (Full-Stack)
+# Wellness Creatures – Gamified Wellness Platform (Full-Stack)
 
 ## Overview
 
@@ -336,5 +336,5 @@ ST0503 Backend Web Development
 
 GitHub:
 [https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan](https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan)
-``️
+
 
