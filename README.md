@@ -1,112 +1,263 @@
-# Pet Guardians – Gamified Wellness REST API
+```md
+# 🐾 Pet Guardians – Gamified Wellness Platform (Full-Stack)
 
-## Description
+## Overview
 
-This is a robust backend application built for the **ST0503 Backend Web Development CA1** assignment. It is a gamified wellness platform where users complete real-life challenges to earn points and care for digital creatures.
+**Pet Guardians** is a full-stack gamified wellness application developed for  
+**ST0503 Backend Web Development (CA)**.
 
-The system uses a **Pet Evolution mechanic** and **Leaderboard** to encourage healthy habits. By evolving pets, users unlock unique gameplay benefits like point multipliers and shop discounts.
+The platform encourages healthy real-life habits by allowing users to complete wellness challenges to earn points, care for digital companions, evolve creatures, purchase items, compete on leaderboards, and interact through a community forum.
 
-## Key Features
+This project combines a **RESTful backend**, **JWT authentication**, **MySQL relational data**, and a **dynamic frontend** built with vanilla JavaScript and Bootstrap.
 
-* **User Management:** Registration, point tracking, and profile updates.
-* **Wellness Challenges:** Full CRUD functionality with history tracking for completed activities.
-* **Pet Guardians System:** Starter selection, active pet management, and multi-stage evolution (Stages 1-3).
-* **Shop & Inventory:** Purchase items to feed pets, increasing their satisfaction to unlock evolution.
-* **Dynamic Benefits:** Pets provide bonuses such as flat bonuses, multipliers, or critical hit chances.
-* **Leaderboard:** Ranking system with a daily reward claim for the top 3 players.
+---
 
-## Project Setup
+## Core Features
 
-### Prerequisites
+### 🔐 Authentication & User Management
+- User registration and login (JWT-based)
+- Secure session handling with automatic timeout detection
+- Profile management:
+  - Username update
+  - Password update
+  - Profile picture selection
+- Account deletion
 
-* Node.js (v18+)
-* MySQL Server
+---
 
-### Installation Steps
+### 🧠 Wellness Challenges
+- View and complete wellness challenges
+- Log completion details
+- Completion history tracking
+- Admin-managed challenge creation, editing, and deletion
+- Challenge attempt history per challenge
 
-1. **Clone & Install:**
-```bash
-git clone [YOUR_REPO_URL]
-cd bed-ca1-EthanChuwaSiXuan
-npm install
+---
+
+### 🐲 Pet Guardians System
+- Starter creature selection
+- Multiple owned creatures per user
+- Active creature switching
+- Multi-stage evolution system (Stage 1 → Stage 3)
+- Daily satisfaction mechanic
+- Evolution requirements based on:
+  - Satisfaction
+  - Completed challenges
+
+---
+
+### 🎒 Shop & Inventory
+- Shop system using points
+- Quantity-based purchasing
+- Inventory management
+- Use items to:
+  - Increase creature satisfaction
+  - Unlock evolution eligibility
+- Creature-specific gameplay bonuses
+
+---
+
+### 🏆 Leaderboard & Rewards
+- Top 10 leaderboard by total points
+- Daily reward claim for Top 3 players
+- Claim restrictions enforced server-side
+- Starter tutorial triggered for new users
+
+---
+
+### 💬 Community Forum
+- Create discussion threads
+- Reply to threads
+- Modal-based thread viewing
+- Thread reply count tracking
+- Public interaction between users
+
+---
+
+### 📖 Creature Dex & Collection
+- Full creature encyclopedia (Dex)
+- Locked / unlocked creature stages
+- Personal creature collection view
+- Active companion display
+
+---
+
+### 🧑‍💼 Admin & Moderation Tools
+- Admin and Root Admin roles
+- User management:
+  - Role updates
+  - Point adjustments
+  - Inventory inspection
+- Challenge management
+- Admin-only UI controls (frontend-restricted and backend-validated)
+
+---
+
+## Technology Stack
+
+### Backend
+- Node.js
+- Express.js
+- MySQL
+- JWT Authentication
+- MVC Architecture (Routes / Controllers / Models)
+- Callback-based async flow (no Promises)
+
+### Frontend
+- HTML5 / CSS3
+- Vanilla JavaScript
+- Bootstrap 5
+- Custom modals & animations
+- Dynamic DOM rendering
+- Page transition effects
+
+---
+
+## Project Structure
 
 ```
 
+├── src/
+│   ├── routes/
+│   ├── controllers/
+│   ├── models/
+│   ├── middlewares/
+│   ├── services/
+│   └── configs/
+│
+├── public/
+│   ├── css/
+│   ├── js/
+│   └── *.html
+│
+├── index.js
+├── package.json
+└── .env
 
-2. **Database Configuration:**
-Create a `.env` file in the root directory with your MySQL credentials:
+````
+
+---
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js v18+
+- MySQL Server
+
+### 1. Install Dependencies
+```bash
+npm install
+````
+
+### 2. Environment Variables
+
+Create a `.env` file in the root directory:
+
 ```env
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
-DB_DATABASE=bed_ca1_wellness
-
+DB_DATABASE=pet_guardians
+JWT_SECRET=your_secret
 ```
 
+### 3. Initialize Database
 
-3. **Initialize Database:**
 ```bash
 npm run init_tables
-
 ```
 
+### 4. Start Server
 
-4. **Start Server:**
 ```bash
 npm start
-
 ```
-**Development Mode (Hot Reload):**
+
+**Development Mode (Hot Reload)**
+
 ```bash
 npm run dev
 ```
+
 ---
 
-## API Endpoints (Postman Guide)
+## API Endpoints Summary
 
-### 1. User & Leaderboard (`/users`)
+📌 **Total Endpoints: 44**
 
-| Feature | Method | URL | Request Body | Notes |
-| --- | --- | --- | --- | --- |
-| **Register** | POST | `/users` | `{"username": "string"}` | Create a new user. |
-| **Get All** | GET | `/users` | None | List all users and details. |
-| **Get User** | GET | `/users/:user_id` | None | Get details for a specific user. |
-| **Update User** | PUT | `/users/:user_id` | `{"username": "string", "points": number}` | Update user details. |
-| **Leaderboard** | GET | `/users/leaderboard/top10` | None | Top 10 players. |
-| **Claim Reward** | PUT | `/users/claim` | `{"user_id": number}` | Top 3 users claim daily items. |
-| **Inventory** | GET | `/users/:user_id/inventory` | None | View items owned by the user. |
-| **View History** | GET | `/users/:user_id/completions` | None | List of user's past completions. |
+> Includes **2 intentionally commented-out / unused routes** that remain in the codebase for extensibility and future features.
 
-### 2. Wellness Challenges (`/challenges`)
+---
 
-| Feature | Method | URL | Request Body | Notes |
-| --- | --- | --- | --- | --- |
-| **Create** | POST | `/challenges` | `{"user_id": number, "description": "string", "points": number}` | Create a new wellness challenge. |
-| **Get All** | GET | `/challenges` | None | Get all available challenges. |
-| **Get Attempts** | GET | `/challenges/:challenge_id` | None | Get user attempts for a challenge. |
-| **Update** | PUT | `/challenges/:challenge_id` | `{"user_id": number, "description": "string", "points": number}` | Update challenge (Creator only). |
-| **Delete** | DELETE | `/challenges/:challenge_id` | None | Delete challenge and completions. |
-| **Complete** | POST | `/challenges/:challenge_id` | `{"user_id": number, "details": "string"}` | Complete challenge and trigger benefits. |
+### Authentication (`/auth`)
 
-### 3. Pet Guardians (`/creature`)
+* `POST /auth/login`
+* `POST /auth/register`
+* `GET /auth/me`
 
-| Feature | Method | URL | Request Body | Notes |
-| --- | --- | --- | --- | --- |
-| **Catalog** | GET | `/creature` | None | Get all available creature types. |
-| **Active Pet** | GET | `/creature/:user_id` | None | Get current active creature for a user. |
-| **Owned Pets** | GET | `/creature/all/:user_id` | None | Get all creatures owned by a user. |
-| **Pick Starter** | POST | `/creature/start` | `{"user_id": number, "creature_id": number}` | Choose the first starter creature. |
-| **Use Item** | PUT | `/creature/useitem` | `{"user_id": number, "item_id": number, "quantity": number}` | Feed item to increase satisfaction. |
-| **Evolve** | PUT | `/creature/evolve` | `{"user_id": number}` | Evolve to next stage (Requirements apply). |
-| **New Starter** | POST | `/creature/new` | `{"user_id": number, "creature_id": number}` | Get new starter if all others are stage 3. |
-| **Switch Pet** | PUT | `/creature/switch` | `{"user_id": number, "creature_id": number}` | Activate a different owned pet. |
+---
 
-### 4. Shop System (`/shop`)
+### Users & Profile (`/users`)
 
-| Feature | Method | URL | Request Body | Notes |
-| --- | --- | --- | --- | --- |
-| **Catalog** | GET | `/shop/items` | None | View items and point costs. |
-| **Buy Item** | POST | `/shop/buy` | `{"user_id": number, "item_id": number, "quantity": number}` | Purchase item (Applies Aquafin discount). |
+* `GET /users`
+* `GET /users/:user_id`
+* `PUT /users/:user_id`
+* `DELETE /users/:user_id` *(admin/rootadmin)*
+* `GET /users/leaderboard/top10`
+* `PUT /users/claim`
+* `GET /users/:user_id/inventory`
+* `GET /users/:user_id/completions`
+* `PUT /users/me`
+* `PUT /users/me/password`
+* `PUT /users/me/icon`
+* `DELETE /users/me`
+
+---
+
+### Wellness Challenges (`/challenges`)
+
+* `GET /challenges`
+* `POST /challenges`
+* `POST /challenges/:challenge_id`
+* `GET /challenges/:challenge_id`
+* `PUT /challenges/:challenge_id`
+* `DELETE /challenges/:challenge_id`
+* `GET /challenges/admin/:challenge_id`
+
+---
+
+### Creatures / Pet Guardians (`/creature`)
+
+* `GET /creature`
+* `GET /creature/:user_id`
+* `GET /creature/all/:user_id`
+* `POST /creature/start`
+* `PUT /creature/switch`
+* `PUT /creature/useitem`
+* `PUT /creature/evolve`
+* `POST /creature/new`
+
+---
+
+### Shop System (`/shop`)
+
+* `GET /shop/items`
+* `POST /shop/buy`
+
+---
+
+### Forum (`/api/forum`)
+
+* `GET /api/forum`
+* `POST /api/forum`
+* `GET /api/forum/:thread_id`
+* `POST /api/forum/:thread_id/reply`
+
+---
+
+### Commented / Reserved Routes (Not Used)
+
+* *(2 routes intentionally commented out for future extension and testing purposes)*
 
 ---
 
@@ -114,27 +265,44 @@ npm run dev
 
 ### Evolution Requirements
 
-To evolve a creature to the next stage, a user must meet two conditions:
+To evolve a creature:
 
-1. **Satisfaction:** Reach **100 points** via feeding/caring (resets daily).
-2. **Experience:** Complete **10 challenges** for Stage 2 or **30 challenges** for Stage 3.
+1. **Satisfaction:** Reach 100 / 100
+2. **Challenge Count:**
 
-### Creature Perks (Stage 2+)
+   * Stage 2 → 10 completions
+   * Stage 3 → 30 completions
 
-* **Sproutling:** Flat points bonus (`CHALLENGE_BONUS`).
-* **Flameling:** Percentage multiplier boost (`CHALLENGE_MULTIPLIER`).
-* **Aquafin:** Shop item cost reduction (`SHOP_DISCOUNT`).
-* **Zephyra:** Random "Critical Hit" point bonus (`CHALLENGE_CRIT_CHANCE`).
-* **Terranox:** Milestone reward points every N completions (`CHALLENGE_MILESTONE`).
+---
+
+### Creature Bonuses
+
+* **Sproutling:** Flat challenge bonus
+* **Flameling:** Percentage multiplier
+* **Aquafin:** Shop discounts
+* **Zephyra:** Random critical bonus
+* **Terranox:** Milestone reward system
+
+---
 
 ## Architecture Notes
 
-* **Strict MVC Pattern:** Separation between Routes, Controllers, and Models.
-* **No Promises:** Asynchronous operations use the Callback pattern exclusively.
-* **Middleware-Driven:** Validation and ownership checks handled via Express middleware.
+* Strict MVC separation
+* Middleware-driven validation & authorization
+* Role-based access control (frontend + backend)
+* Global fetch wrapper with session timeout handling
+* No external frameworks beyond Bootstrap
+
+---
 
 ## Author
 
-**Ethan Chuwa Si Xuan** DAAA/FT/1B/04
-ST0503 Backend Web Development CA1
-GitHub: [https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan]
+**Ethan Chuwa Si Xuan**
+DAAA/FT/1B/04
+ST0503 Backend Web Development
+
+GitHub:
+[https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan](https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan)
+``️
+
+```
