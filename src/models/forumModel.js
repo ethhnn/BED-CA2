@@ -1,3 +1,4 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
 const pool = require('../services/db');
 
 // Get all threads (latest first)
@@ -42,11 +43,13 @@ module.exports.getThreadById = (data, callback) => {
     });
 };
 
+// Insert a new forum thread (stores the author user_id, title, and content)
 module.exports.createThread = (data, callback) => {
     const SQL = `INSERT INTO ForumThread (user_id, title, content) VALUES (?, ?, ?)`;
     pool.query(SQL, [data.user_id, data.title, data.content], callback);
 };
 
+// Insert a new reply under an existing thread (stores thread_id, author user_id, and reply content)
 module.exports.createReply = (data, callback) => {
     const SQL = `INSERT INTO ForumReply (thread_id, user_id, content) VALUES (?, ?, ?)`;
     pool.query(SQL, [data.thread_id, data.user_id, data.content], callback);

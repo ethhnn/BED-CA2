@@ -1,3 +1,4 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
 const pool = require("../services/db");
 
 // Retrieve a shop item by item_id

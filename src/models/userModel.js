@@ -1,3 +1,4 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
 const pool = require('../services/db');
 
 // Check if a username already exists
@@ -147,6 +148,7 @@ module.exports.selectTopUsers = (data, callback) => {
   pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+// Retrieve a user's role by user ID (used for admin/rootadmin authorisation)
 module.exports.selectUserRoleById = (data, callback) =>
 {
     const SQLSTATEMENT = `
@@ -160,6 +162,7 @@ module.exports.selectUserRoleById = (data, callback) =>
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+// Update a user's role by user ID
 module.exports.updateUserRoleById = (data, callback) => {
   const SQLSTATEMENT = `
     UPDATE User
@@ -171,6 +174,7 @@ module.exports.updateUserRoleById = (data, callback) => {
   pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+// Delete a user and all related records (inventory, creatures, completions)
 module.exports.deleteUserById = (data, callback) => {
   const SQLSTATEMENT = `
     DELETE FROM UserInventory WHERE user_id = ?;
@@ -184,6 +188,8 @@ module.exports.deleteUserById = (data, callback) => {
 
   pool.query(SQLSTATEMENT, VALUES, callback);
 };
+
+// Update a user's profile picture selection
 module.exports.updateProfilePic = (data, callback) => {
     const SQLSTATEMENT = `
     UPDATE user 
@@ -194,12 +200,14 @@ module.exports.updateProfilePic = (data, callback) => {
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+// Remove a specific item from a user's inventory
 module.exports.deleteInventoryItem = (data, callback) => {
     const SQLSTATEMENT = `DELETE FROM UserInventory WHERE user_id = ? AND item_id = ?`;
     const VALUES = [data.user_id, data.item_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+// Update the quantity of a specific inventory item for a user
 module.exports.updateInventoryQty = (data, callback) => {
     const SQLSTATEMENT = `
         UPDATE UserInventory
@@ -210,6 +218,8 @@ module.exports.updateInventoryQty = (data, callback) => {
     const VALUES = [data.quantity, data.user_id, data.item_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
+
+// Update a user's points balance
 module.exports.updateUserPoints = (data, callback) => {
     const SQLSTATEMENT = `
     UPDATE user 

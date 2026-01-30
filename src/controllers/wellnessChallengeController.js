@@ -1,3 +1,5 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const wellnessChallengeModel = require("../models/wellnessChallengeModel.js");
 /**
  * Wellness Challenge Controller
  * -----------------------------
@@ -12,8 +14,6 @@
  * 2) confirm challenge exists
  * 3) extract creator_id for response payload
  */
-
-const wellnessChallengeModel = require("../models/wellnessChallengeModel.js");
 
 // Create a new wellness challenge
 module.exports.createNewChallenge = (req, res) => {

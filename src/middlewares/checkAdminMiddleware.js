@@ -1,3 +1,15 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+/**
+ * Admin / Root Admin Authorisation Middleware
+ * -------------------------------------------
+ * Ensures the authenticated user has sufficient privileges
+ * before allowing access to protected admin endpoints.
+ *
+ * This middleware:
+ * 1) Retrieves the user's role from the database
+ * 2) Allows access only if role is 'admin' or 'rootadmin'
+ * 3) Blocks all other roles with 403 Forbidden
+ */
 const userModel = require("../models/userModel");
 module.exports.verifyAdminOrRootAdmin = (req, res, next) => {
     const data = { user_id: res.locals.userId };

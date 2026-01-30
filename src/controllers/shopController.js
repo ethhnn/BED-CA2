@@ -1,3 +1,7 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const shopModel = require("../models/shopModel");
+const userModel = require("../models/userModel");
+const creatureModel = require("../models/creatureModel");
 /**
  * Shop Controller
  * ---------------
@@ -11,10 +15,6 @@
  * 6) update inventory
  * 7) send success response
  */
-
-const shopModel = require("../models/shopModel");
-const userModel = require("../models/userModel");
-const creatureModel = require("../models/creatureModel");
 
 // Middleware: ensure user exists
 module.exports.checkUserExists = (req, res, next) => {

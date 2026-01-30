@@ -1,3 +1,6 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const userCompletionModel = require("../models/userCompletionModel.js");
+const creatureModel = require("../models/creatureModel");
 /**
  * User Completion Controller
  * --------------------------
@@ -10,9 +13,6 @@
  * Most POST flows are built as a middleware pipeline:
  * each middleware performs one atomic rule/action, then calls next().
  */
-
-const userCompletionModel = require("../models/userCompletionModel.js");
-const creatureModel = require("../models/creatureModel");
 
 // Middleware: check user exists (body user_id)
 module.exports.checkUserExists = (req, res, next) =>

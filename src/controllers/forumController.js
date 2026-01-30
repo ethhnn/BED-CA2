@@ -1,3 +1,5 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const forumModel = require('../models/forumModel');
 /**
  * Forum Controller
  * ----------------
@@ -11,9 +13,7 @@
  * (no multi-step middleware chains required).
  */
 
-
-const forumModel = require('../models/forumModel');
-
+// Retrieve all forum threads
 module.exports.getAllThreads = (req, res) => {
     forumModel.getAllThreads((err, results) => {
         if (err) return res.status(500).json({ message: "Server Error" });
@@ -21,6 +21,7 @@ module.exports.getAllThreads = (req, res) => {
     });
 };
 
+// Retrieve a single forum thread and its replies by thread ID
 module.exports.getThreadDetails = (req, res) => {
     const data = { thread_id: req.params.id };
     forumModel.getThreadById(data, (err, result) => {
@@ -30,6 +31,7 @@ module.exports.getThreadDetails = (req, res) => {
     });
 };
 
+// Create a new forum thread (authenticated users only)
 module.exports.createNewThread = (req, res) => {
     if (!req.body.title || !req.body.content) {
         return res.status(400).json({ message: "Title and Content required" });
@@ -45,6 +47,7 @@ module.exports.createNewThread = (req, res) => {
     });
 };
 
+// Post a reply to an existing forum thread (authenticated users only)
 module.exports.postReply = (req, res) => {
     if (!req.body.content) {
         return res.status(400).json({ message: "Content required" });

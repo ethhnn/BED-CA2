@@ -1,3 +1,5 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const userModel = require("../models/jwtBcryptModel");
 /**
  * Auth / JWT / Bcrypt Controller
  * ------------------------------
@@ -6,8 +8,6 @@
  * - each step validates or prepares data
  * - final response is handled by jwtMiddleware or sendMe
  */
-
-const userModel = require("../models/jwtBcryptModel");
 
 //////////////////////////////////////////////////////
 // CHECK REGISTER UNIQUE (username + email)

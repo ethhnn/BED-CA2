@@ -1,3 +1,4 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
 require('dotenv').config(); //read .env file and set environment variables
 
 const mysql = require('mysql2');

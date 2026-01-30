@@ -1,3 +1,5 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const userModel = require("../models/userModel.js");
 /**
  * User Controller
  * ---------------
@@ -7,8 +9,6 @@
  * - admin updates (role, points, inventory edits)
  * - leaderboard claim pipeline (top 3 reward, once per day)
  */
-
-const userModel = require("../models/userModel.js");
 
 // Validates username + blocks duplicates
 module.exports.checkIfUserExists = (req, res, next) => {
@@ -280,6 +280,7 @@ module.exports.getTop10Users = (req, res) => {
   userModel.selectTopUsers({ limit: 10 }, callback);
 };
 
+// Validate request body to ensure a valid, non-root role is provided for role updates
 module.exports.validateRoleBody = (req, res, next) => {
   const { role } = req.body;
 
@@ -295,6 +296,7 @@ module.exports.validateRoleBody = (req, res, next) => {
   next();
 };
 
+// Update a user's role (admin-only operation, self-role changes are not allowed)
 module.exports.updateUserRole = (req, res) => {
   const targetUserId = Number(req.params.user_id);
   const requesterUserId = Number(res.locals.userId);
@@ -326,6 +328,7 @@ module.exports.updateUserRole = (req, res) => {
   userModel.updateUserRoleById(data, callback);
 };
 
+// Delete a user account by user ID
 module.exports.deleteUserById = (req, res) => {
   const data = { user_id: req.params.user_id };
 
@@ -343,6 +346,8 @@ module.exports.deleteUserById = (req, res) => {
     return res.status(204).send();
   });
 };
+
+// Update the authenticated user's password
 module.exports.updatePasswordById = (req, res) => {
     const data = {
         user_id: res.locals.userId,
@@ -359,6 +364,8 @@ module.exports.updatePasswordById = (req, res) => {
 
     userModel.updatePasswordById(data, callback);
 };
+
+// Update the authenticated user's profile picture selection
 module.exports.updateProfilePic = (req, res) => {
     const { profile_pic } = req.body;
     const userId = res.locals.userId; // From JWT middleware
@@ -391,9 +398,10 @@ module.exports.removeUserItem = (req, res) => {
         if (error) return res.status(500).json({message: "Internal Error"});
         res.status(204).send();
     };
-    // Note: You need to add 'deleteInventoryItem' to userModel too!
     userModel.deleteInventoryItem(data, callback); 
 };
+
+// Update the quantity of a specific inventory item for a user (admin-only operation)
 module.exports.updateUserItemQuantity = (req, res) => {
     const { quantity } = req.body; // Get quantity from the "body"
     const { user_id, item_id } = req.params; // Get IDs from the URL
@@ -419,6 +427,8 @@ module.exports.updateUserItemQuantity = (req, res) => {
 
     userModel.updateInventoryQty(data, callback);
 };
+
+// Update a user's points (admin-only operation)
 module.exports.updateUserPoints = (req, res) => {
     const { points } = req.body;
     const { user_id } = req.params;
@@ -429,8 +439,8 @@ module.exports.updateUserPoints = (req, res) => {
     }
 
     const data = {
-        user_id: user_id,
-        points: points
+        user_id: user_id,// Target user
+        points: points// New points value
     };
 
     const callback = (error, results) => {
@@ -438,6 +448,7 @@ module.exports.updateUserPoints = (req, res) => {
             console.error("Error updateUserPoints:", error);
             return res.status(500).json({ message: "Internal server error" });
         }
+        // Points updated successfully
         res.status(200).json({ message: "Points updated successfully." });
     };
 

@@ -1,3 +1,8 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
+const creatureModel = require("../models/creatureModel");
+const userModel = require("../models/userModel");
+const MAX_STAGE = 3;
+
 /**
  * Creature Controller
  * -------------------
@@ -12,11 +17,6 @@
  * each function validates state or performs one atomic action
  * before passing control to the next step.
  */
-
-
-const creatureModel = require("../models/creatureModel");
-const userModel = require("../models/userModel");
-const MAX_STAGE = 3;
 
 // Retrieve the currently active creature for a user
 module.exports.getActiveCreatureById = (req, res) => {
@@ -454,6 +454,8 @@ module.exports.deactivateAllCreatures = (req, res, next) => {
 
   creatureModel.deactivateAllUserCreatures(data, callback);
 };
+
+//Create a new starter creature for the authenticated user
 module.exports.createNewStarterCreature = (req, res) => {
   const data = {
     user_id: res.locals.userId,

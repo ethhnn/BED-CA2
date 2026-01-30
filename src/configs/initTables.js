@@ -1,9 +1,12 @@
+//ethanchuwa03.25@ichat.sp.edu.sg p2508638 DAAA/FT/1B/04
 const pool = require("../services/db");
 
 const SQLSTATEMENT = `
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. DROP ALL TABLES (Including the new Forum ones)
+-- =========================
+-- DROP TABLES (RESET DB)
+-- =========================
 DROP TABLE IF EXISTS ForumReply;
 DROP TABLE IF EXISTS ForumThread;
 DROP TABLE IF EXISTS UserInventory;
@@ -89,9 +92,9 @@ CREATE TABLE UserInventory (
   UNIQUE (user_id, item_id)
 );
 
--- ===================
--- FORUM TABLES (NEW)
--- ===================
+-- =============
+-- FORUM TABLES
+-- =============
 
 CREATE TABLE ForumThread (
   thread_id INT AUTO_INCREMENT PRIMARY KEY,
