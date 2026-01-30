@@ -8,7 +8,6 @@
    ========================================= */
 html {
     scroll-behavior: smooth;
-    /* MOVED CURSOR HERE: Applying cursor to HTML helps it persist between page loads */
     cursor: url('../images/cursor.png') 0 0, auto;
     height: 100%;
 }
