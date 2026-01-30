@@ -1,4 +1,3 @@
-```md
 # 🐾 Pet Guardians – Gamified Wellness Platform (Full-Stack)
 
 ## Overview
@@ -305,4 +304,3 @@ GitHub:
 [https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan](https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan)
 ``️
 
-```
