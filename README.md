@@ -342,6 +342,6 @@ DAAA/FT/1B/04
 ST0503 Backend Web Development
 
 GitHub:
-[https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan](https://github.com/ST0503-BED/bed-ca1-EthanChuwaSiXuan)
+[https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan](https://github.com/ST0503-BED/bed-ca2-EthanChuwaSiXuan)
 
 
