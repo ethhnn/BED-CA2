@@ -1,26 +1,44 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const token = localStorage.getItem("token");
-    const grid = document.getElementById("inventory-grid");
-    let currentUserId = null;
-    let selectedItemId = null;
-    let maxQuantity = 1; // Tracks how many the user actually owns
+/**
+ * Inventory Page Script
+ * ---------------------
+ * Handles user inventory functionality:
+ * - authentication guard
+ * - loading and displaying owned items
+ * - opening the "use item" modal
+ * - selecting quantity to use
+ * - applying item effects to the active creature
+ *
+ * Uses Bootstrap modals and custom alerts for feedback.
+ */
 
-    // Use Item Modal Elements
+document.addEventListener("DOMContentLoaded", function () {
+    // Runs after the HTML is fully loaded (safe to access DOM elements)
+    const token = localStorage.getItem("token");// JWT token for protected API calls
+    const grid = document.getElementById("inventory-grid");// Container where inventory cards are rendered
+    let currentUserId = null; // Stores logged-in user's ID (fetched from /auth/me)
+    let selectedItemId = null;// Stores which item the user clicked "USE ITEM" on
+    let maxQuantity = 1; // Stores how many of that item the user owns (for validation)
+
+    // Use Item Modal Elements (Bootstrap modal + fields that are updated dynamically)
     const useItemModalEl = document.getElementById('useItemModal');
     const useItemModal = new bootstrap.Modal(useItemModalEl);
     const modalItemImg = document.getElementById('modal-item-img');
     const modalItemName = document.getElementById('modal-item-name');
     const modalCreatureDisplay = document.getElementById('modal-creature-display');
     const confirmBtn = document.getElementById('confirm-use-btn');
-    const quantityInput = document.getElementById('use-quantity-input'); // Select new input
+    const quantityInput = document.getElementById('use-quantity-input'); // Quantity input inside the modal
 
-    // 1. Auth Check & Get User ID
+    // 1) Auth guard: block page access if user is not logged in
     if (!token) {
         window.location.href = "loginUser.html";
         return;
     }
 
-    // --- CUSTOM POPUP LOGIC (Self-Contained) ---
+    // =========================================================
+    // CUSTOM POPUP LOGIC (Self-Contained Bootstrap Alert Modal)
+    // =========================================================
+
+    // Injects a reusable alert modal into the page (only once)
     const injectModals = () => {
         if (!document.getElementById('localAlertModal')) {
             const html = `
@@ -43,28 +61,34 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     injectModals();
 
+    // Shows a popup alert with a custom title + message
     const showAlert = (msg, title = "SYSTEM MESSAGE") => {
         document.getElementById('localAlertTitle').innerText = title.toUpperCase();
         document.getElementById('localAlertBody').innerText = msg.toUpperCase();
         new bootstrap.Modal(document.getElementById('localAlertModal')).show();
     };
 
-    // --- MAIN LOGIC ---
+    // =========================================================
+    // MAIN FLOW: get current user -> load inventory -> render UI
+    // =========================================================
+
+    // Fetch current user using token, then load inventory for that user
     fetchMethod(`${currentUrl}/auth/me`, (status, userData) => {
         if (status === 200 && userData.user) {
-            currentUserId = userData.user.user_id;
-            loadInventory();
+            currentUserId = userData.user.user_id; // Save user_id for later calls
+            loadInventory(); // Load inventory once user is confirmed
         } else {
             grid.innerHTML = `<p class="text-danger text-center">ERROR LOADING PROFILE</p>`;
         }
     }, "GET", null, token);
 
-    // 2. Load Inventory
+    // 2) Loads user's inventory from the /users/me/inventory endpoint
     const loadInventory = () => {
         fetchMethod(`${currentUrl}/users/me/inventory`, (status, items) => {
             if (status === 200) {
-                renderInventory(items);
+                renderInventory(items); // Render item cards
             } else if (status === 404) {
+                // Empty inventory state + link to shop
                 grid.innerHTML = `
                     <div class="col-12 text-center">
                         <p class="text-muted mb-4">YOUR INVENTORY IS EMPTY.</p>
@@ -76,11 +100,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }, "GET", null, token);
     };
 
-    // 3. Render Items
+    // 3) Renders inventory items into grid as clickable cards
     const renderInventory = (items) => {
         grid.innerHTML = "";
         
         items.forEach(item => {
+            // Convert item name to image filename format (e.g. "Deluxe Meal" -> "deluxemeal.png")
             const imgName = item.name.toLowerCase().replace(/\s+/g, "");
 
             const html = `
@@ -113,33 +138,36 @@ document.addEventListener("DOMContentLoaded", function () {
             grid.innerHTML += html;
         });
 
-        // Attach Click Events
+        // Attach click handlers to each "USE ITEM" button to open the modal
         document.querySelectorAll(".use-btn").forEach(btn => {
             btn.addEventListener("click", function() {
-                selectedItemId = this.getAttribute("data-id");
+                selectedItemId = this.getAttribute("data-id"); // Save selected item ID
                 const name = this.getAttribute("data-name");
                 const img = this.getAttribute("data-img");
-                maxQuantity = parseInt(this.getAttribute("data-quantity")); // Store max owned
+                maxQuantity = parseInt(this.getAttribute("data-quantity")); // Save max quantity owned
                 
-                openUseModal(name, img);
+                openUseModal(name, img); // Open modal and show active creature
             });
         });
     };
 
-    // 4. Open Modal & Fetch Active Creature
+    // 4) Opens the "Use Item" modal and fetches the user's active creature for display
     const openUseModal = (itemName, itemImg) => {
+        // Populate item info in the modal
         modalItemName.innerText = itemName.toUpperCase();
         modalItemImg.src = itemImg;
         
-        // Reset Quantity Input
+        // Reset quantity input and enforce max allowed
         quantityInput.value = 1;
         quantityInput.max = maxQuantity; // Prevent selecting more than owned
 
+        // Temporary UI while fetching creature
         modalCreatureDisplay.innerHTML = `<p class="text-muted small mb-0">FINDING ACTIVE COMPANION...</p>`;
         
+        // Show the modal immediately for better UX
         useItemModal.show();
 
-        // Fetch Active Creature
+        // Fetch user's active creature so we can show its name/stage/satisfaction
         fetchMethod(`${currentUrl}/creature/${currentUserId}`, (status, creature) => {
             if (status === 200) {
                 const creatureImg = `images/${creature.name.toLowerCase()}_${creature.stage}.png`;
@@ -152,44 +180,47 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `;
             } else {
+                // If user has no active creature (or server error), show warning text
                 modalCreatureDisplay.innerHTML = `<p class="text-danger small mb-0">NO ACTIVE COMPANION FOUND!</p>`;
             }
         }, "GET", null, token);
     };
 
-    // 5. Confirm Use Item
+    // 5) Sends the "use item" request to backend when user confirms
     confirmBtn.addEventListener("click", () => {
         if (!selectedItemId) return;
 
-        // Get value from input
+        // Read and validate quantity input
         let qtyToUse = parseInt(quantityInput.value);
 
         // Validation
         if (isNaN(qtyToUse) || qtyToUse < 1) {
-            // REPLACED ALERT
+            
             showAlert("PLEASE ENTER A VALID QUANTITY.", "INPUT ERROR");
             return;
         }
         if (qtyToUse > maxQuantity) {
-            // REPLACED ALERT
+            
             showAlert(`YOU ONLY HAVE ${maxQuantity} OF THIS ITEM!`, "INVENTORY ERROR");
             return;
         }
 
+        // Build request payload for backend
         const data = { 
             item_id: selectedItemId,
             quantity: qtyToUse // Send selected quantity
         };
 
+        // Call backend endpoint to consume item(s) and increase creature satisfaction
         fetchMethod(`${currentUrl}/creature/useitem`, (status, response) => {
             if (status === 200) {
-                // Calculate total gain based on response
+                // Compute total satisfaction gained based on backend response
                 const totalGain = response.used_quantity * response.satisfaction_gain_each;
-                // REPLACED ALERT
+                
                 showAlert(`SUCCESS! USED ${response.used_quantity} ITEM(S).\nSATISFACTION INCREASED BY +${totalGain}`, "ITEM CONSUMED");
                 
-                useItemModal.hide();
-                loadInventory(); 
+                useItemModal.hide();// Close modal
+                loadInventory(); // Refresh inventory UI after consumption
             } else {
                 // REPLACED ALERT
                 showAlert("ERROR: " + (response.message || "COULD NOT USE ITEM"), "ERROR");

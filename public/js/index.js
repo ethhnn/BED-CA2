@@ -1,3 +1,17 @@
+/**
+ * Index (Landing Page) Script
+ * ---------------------------
+ * Handles the main entry flow of the application:
+ * - authentication check and user state initialization
+ * - displaying the global leaderboard
+ * - allowing eligible users to claim daily rewards
+ * - onboarding new users with starter creature selection
+ * - triggering tutorial flow after starter selection
+ *
+ * Uses Bootstrap modals and custom alert popups for user interaction.
+ */
+
+// Run logic only after the DOM is fully loaded
 document.addEventListener("DOMContentLoaded", function () {
     const leaderboardBody = document.getElementById("leaderboard-body");
     const claimBtn = document.getElementById("claimRewardBtn"); 
@@ -113,7 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
     if (claimBtn) {
         claimBtn.addEventListener("click", () => {
-            // NEW: Security Check
+            // Security Check
             if (!isEligible) {
                 showAlert("ACCESS DENIED: YOU MUST RANK IN THE TOP 3 TO CLAIM REWARDS.", "SYSTEM WARNING");
                 return;
@@ -121,13 +135,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             fetchMethod(`${currentUrl}/users/claim`, (status, response) => {
                 if (status === 200) {
-                    // REPLACED ALERT
+                    
                     showAlert(`REWARD CLAIMED! YOU RECEIVED ITEM ID: ${response.item_id}`, "REWARD GRANTED");
                 } else if (status === 409) {
-                    // REPLACED ALERT
+                    
                     showAlert("ALREADY CLAIMED TODAY! COME BACK TOMORROW.", "ALREADY CLAIMED");
                 } else {
-                    // REPLACED ALERT
+                    
                     showAlert("ERROR: " + (response.message || "COULD NOT CLAIM"), "ERROR");
                 }
             }, "PUT", null, token);
@@ -206,10 +220,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const data = { creature_id: creatureId };
         fetchMethod(`${currentUrl}/creature/start`, (status, response) => {
             if (status === 201) {
-                // REPLACED ALERT
+                
                 showAlert("COMPANION ACQUIRED! WELCOME TO THE JOURNEY.", "SUCCESS");
                 
-                // Wait for modal close before reload (optional, but smoother)
+                // Wait for modal close before reload
                 const modalEl = document.getElementById('localAlertModal');
                 modalEl.addEventListener('hidden.bs.modal', function () {
                     localStorage.setItem("needs_tutorial", "true");
