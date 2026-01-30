@@ -99,6 +99,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 - Express.js
 - MySQL
 - JWT Authentication
+- Bcrypt
 - MVC Architecture (Routes / Controllers / Models)
 - Callback-based async flow (no Promises)
 
