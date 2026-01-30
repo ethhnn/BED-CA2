@@ -1,8 +1,8 @@
-# 🐾 Pet Guardians – Gamified Wellness Platform (Full-Stack)
+# 🐾 Wellness Creatures – Gamified Wellness Platform (Full-Stack)
 
 ## Overview
 
-**Pet Guardians** is a full-stack gamified wellness application developed for  
+**Wellness Creatures** is a full-stack gamified wellness application developed for  
 **ST0503 Backend Web Development (CA)**.
 
 The platform encourages healthy real-life habits by allowing users to complete wellness challenges to earn points, care for digital companions, evolve creatures, purchase items, compete on leaderboards, and interact through a community forum.
@@ -13,7 +13,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ## Core Features
 
-### 🔐 Authentication & User Management
+###  Authentication & User Management
 - User registration and login (JWT-based)
 - Secure session handling with automatic timeout detection
 - Profile management:
@@ -24,7 +24,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 🧠 Wellness Challenges
+###  Wellness Challenges
 - View and complete wellness challenges
 - Log completion details
 - Completion history tracking
@@ -33,7 +33,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 🐲 Pet Guardians System
+###  Pet Guardians System
 - Starter creature selection
 - Multiple owned creatures per user
 - Active creature switching
@@ -45,7 +45,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 🎒 Shop & Inventory
+###  Shop & Inventory
 - Shop system using points
 - Quantity-based purchasing
 - Inventory management
@@ -56,7 +56,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 🏆 Leaderboard & Rewards
+###  Leaderboard & Rewards
 - Top 10 leaderboard by total points
 - Daily reward claim for Top 3 players
 - Claim restrictions enforced server-side
@@ -64,7 +64,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 💬 Community Forum
+###  Community Forum
 - Create discussion threads
 - Reply to threads
 - Modal-based thread viewing
@@ -73,7 +73,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 📖 Creature Dex & Collection
+###  Creature Dex & Collection
 - Full creature encyclopedia (Dex)
 - Locked / unlocked creature stages
 - Personal creature collection view
@@ -81,7 +81,7 @@ This project combines a **RESTful backend**, **JWT authentication**, **MySQL rel
 
 ---
 
-### 🧑‍💼 Admin & Moderation Tools
+###  Admin & Moderation Tools
 - Admin and Root Admin roles
 - User management:
   - Role updates
@@ -179,84 +179,118 @@ npm run dev
 ```
 
 ---
-
 ## API Endpoints Summary
 
-📌 **Total Endpoints: 44**
-
-> Includes **2 intentionally commented-out / unused routes** that remain in the codebase for extensibility and future features.
-
----
-
-### Authentication (`/auth`)
-
-* `POST /auth/login`
-* `POST /auth/register`
-* `GET /auth/me`
+**Total Endpoints: 44**
+**42 active routes** + **2 intentionally commented-out / unused routes**
 
 ---
 
-### Users & Profile (`/users`)
+### Authentication (`/auth`) — **3**
 
-* `GET /users`
-* `GET /users/:user_id`
-* `PUT /users/:user_id`
-* `DELETE /users/:user_id` *(admin/rootadmin)*
-* `GET /users/leaderboard/top10`
-* `PUT /users/claim`
-* `GET /users/:user_id/inventory`
-* `GET /users/:user_id/completions`
-* `PUT /users/me`
-* `PUT /users/me/password`
-* `PUT /users/me/icon`
-* `DELETE /users/me`
+| Feature  | Method | URL              | Notes                   |
+| -------- | ------ | ---------------- | ----------------------- |
+| Register | POST   | `/auth/register` | Create new user account |
+| Login    | POST   | `/auth/login`    | User login              |
+| Me       | GET    | `/auth/me`       | Get current user info   |
 
 ---
 
-### Wellness Challenges (`/challenges`)
+### Users & Profile (`/users`) — **20** (18 active + 2 commented)
 
-* `GET /challenges`
-* `POST /challenges`
-* `POST /challenges/:challenge_id`
-* `GET /challenges/:challenge_id`
-* `PUT /challenges/:challenge_id`
-* `DELETE /challenges/:challenge_id`
-* `GET /challenges/admin/:challenge_id`
+#### Leaderboard / Rewards
+
+| Feature      | Method | URL                        | Notes                      |
+| ------------ | ------ | -------------------------- | -------------------------- |
+| Leaderboard  | GET    | `/users/leaderboard/top10` | Top 10 users               |
+| Claim Reward | PUT    | `/users/claim`             | Daily reward (top 3 users) |
+
+#### `/me` (Authenticated User)
+
+| Feature          | Method | URL                     | Notes                  |
+| ---------------- | ------ | ----------------------- | ---------------------- |
+| Get Profile      | GET    | `/users/me`             | Get own profile        |
+| Update Profile   | PUT    | `/users/me`             | Update own details     |
+| Delete Account   | DELETE | `/users/me`             | Delete own account     |
+| Change Password  | PUT    | `/users/me/password`    | Update password        |
+| Update Icon      | PUT    | `/users/me/icon`        | Update profile picture |
+| View Completions | GET    | `/users/me/completions` | Own challenge history  |
+| View Inventory   | GET    | `/users/me/inventory`   | Own inventory          |
+
+#### Collection
+
+| Feature | Method | URL      | Notes          |
+| ------- | ------ | -------- | -------------- |
+| Get All | GET    | `/users` | List all users |
+
+#### User-Scoped (`:user_id`)
+
+| Feature          | Method | URL                                  | Notes                  |
+| ---------------- | ------ | ------------------------------------ | ---------------------- |
+| Get User         | GET    | `/users/:user_id`                    | Get user details       |
+| Delete User      | DELETE | `/users/:user_id`                    | Admin / RootAdmin only |
+| View Completions | GET    | `/users/:user_id/completions`        | User history           |
+| View Inventory   | GET    | `/users/:user_id/inventory`          | Admin / RootAdmin only |
+| Update Item Qty  | PUT    | `/users/:user_id/inventory/:item_id` | Admin / RootAdmin only |
+| Remove Item      | DELETE | `/users/:user_id/inventory/:item_id` | Admin / RootAdmin only |
+| Update Role      | PUT    | `/users/:user_id/role`               | Admin / RootAdmin only |
+| Update Points    | PUT    | `/users/:user_id/points`             | Admin / RootAdmin only |
+
+#### Commented / Reserved (Not Used)
+
+| Feature     | Method | URL               | Notes         |
+| ----------- | ------ | ----------------- | ------------- |
+| Create User | POST   | `/users`          | Commented out |
+| Update User | PUT    | `/users/:user_id` | Commented out |
 
 ---
 
-### Creatures / Pet Guardians (`/creature`)
+### Wellness Challenges (`/challenges`) — **7**
 
-* `GET /creature`
-* `GET /creature/:user_id`
-* `GET /creature/all/:user_id`
-* `POST /creature/start`
-* `PUT /creature/switch`
-* `PUT /creature/useitem`
-* `PUT /creature/evolve`
-* `POST /creature/new`
-
----
-
-### Shop System (`/shop`)
-
-* `GET /shop/items`
-* `POST /shop/buy`
+| Feature            | Method | URL                               | Notes             |
+| ------------------ | ------ | --------------------------------- | ----------------- |
+| Get All            | GET    | `/challenges`                     | List challenges   |
+| Create             | POST   | `/challenges`                     | Admin / RootAdmin |
+| Admin View         | GET    | `/challenges/admin/:challenge_id` | Admin / RootAdmin |
+| Get One            | GET    | `/challenges/:challenge_id`       | View challenge    |
+| Complete Challenge | POST   | `/challenges/:challenge_id`       | Submit completion |
+| Update             | PUT    | `/challenges/:challenge_id`       | Admin / RootAdmin |
+| Delete             | DELETE | `/challenges/:challenge_id`       | Admin / RootAdmin |
 
 ---
 
-### Forum (`/api/forum`)
+### Creatures / Pet Guardians (`/creature`) — **8**
 
-* `GET /api/forum`
-* `POST /api/forum`
-* `GET /api/forum/:thread_id`
-* `POST /api/forum/:thread_id/reply`
+| Feature             | Method | URL                      | Notes                      |
+| ------------------- | ------ | ------------------------ | -------------------------- |
+| Get All Creatures   | GET    | `/creature`              | All creature types         |
+| Get User Creatures  | GET    | `/creature/all/:user_id` | User’s creatures           |
+| Get Active Creature | GET    | `/creature/:user_id`     | Active creature            |
+| Start Creature      | POST   | `/creature/start`        | Choose starter             |
+| New Starter         | POST   | `/creature/new`          | New creature after max evo |
+| Use Item            | PUT    | `/creature/useitem`      | Use inventory item         |
+| Evolve              | PUT    | `/creature/evolve`       | Evolve creature            |
+| Switch Active       | PUT    | `/creature/switch`       | Switch active creature     |
 
 ---
 
-### Commented / Reserved Routes (Not Used)
+### Shop System (`/shop`) — **2**
 
-* *(2 routes intentionally commented out for future extension and testing purposes)*
+| Feature   | Method | URL           | Notes              |
+| --------- | ------ | ------------- | ------------------ |
+| Get Items | GET    | `/shop/items` | View shop items    |
+| Buy Item  | POST   | `/shop/buy`   | Purchase shop item |
+
+---
+
+### Forum (`/api/forum`) — **4**
+
+| Feature       | Method | URL                    | Notes               |
+| ------------- | ------ | ---------------------- | ------------------- |
+| Get Threads   | GET    | `/api/forum`           | View all threads    |
+| Get Thread    | GET    | `/api/forum/:id`       | View thread details |
+| Create Thread | POST   | `/api/forum`           | Auth required       |
+| Reply Thread  | POST   | `/api/forum/:id/reply` | Auth required       |
 
 ---
 
@@ -274,13 +308,13 @@ To evolve a creature:
 
 ---
 
-### Creature Bonuses
+### Creature Perks (Stage 2+)
 
-* **Sproutling:** Flat challenge bonus
-* **Flameling:** Percentage multiplier
-* **Aquafin:** Shop discounts
-* **Zephyra:** Random critical bonus
-* **Terranox:** Milestone reward system
+- **Sproutling**: Flat points bonus (`CHALLENGE_BONUS`)
+- **Flameling**: Percentage multiplier boost (`CHALLENGE_MULTIPLIER`)
+- **Aquafin**: Shop item cost reduction (`SHOP_DISCOUNT`)
+- **Zephyra**: Random **Critical Hit** point bonus (`CHALLENGE_CRIT_CHANCE`)
+- **Terranox**: Milestone reward points every *N* completions (`CHALLENGE_MILESTONE`)
 
 ---
 
@@ -288,9 +322,9 @@ To evolve a creature:
 
 * Strict MVC separation
 * Middleware-driven validation & authorization
+* No Promises: Asynchronous operations use the Callback pattern exclusively.
 * Role-based access control (frontend + backend)
 * Global fetch wrapper with session timeout handling
-* No external frameworks beyond Bootstrap
 
 ---
 
