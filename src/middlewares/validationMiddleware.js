@@ -15,7 +15,7 @@ module.exports.handleValidationErrors = (req, res, next) =>
     next();
 };
 
-exports.validateIdParam = (req, res, next) => {
+module.exports.validateIdParam = (req, res, next) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return res.status(400).json({ message: "Invalid thread id" });
@@ -23,7 +23,7 @@ exports.validateIdParam = (req, res, next) => {
   next();
 };
 
-exports.validateThread = (req, res, next) => {
+module.exports.validateThread = (req, res, next) => {
   const title = (req.body.title ?? "").trim();
   const content = (req.body.content ?? "").trim();
 
@@ -36,7 +36,7 @@ exports.validateThread = (req, res, next) => {
   next();
 };
 
-exports.validateReply = (req, res, next) => {
+module.exports.validateReply = (req, res, next) => {
   const content = (req.body.content ?? "").trim();
   if (content.length < 1 || content.length > 3000) {
     return res.status(400).json({ message: "Reply must be 1-3000 chars" });
