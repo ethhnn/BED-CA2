@@ -119,7 +119,7 @@ CREATE TABLE ForumReply (
 -- SEED USERS
 -- =================
 INSERT INTO User (username, email, password_hash, role, points, last_leaderboard_claim, profile_pic) VALUES
-('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'admin', 300, NULL, 1),
+('TopOne', 'topone@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 300, NULL, 1),
 ('TopTwo', 'toptwo@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 250, CURDATE(), 2),
 ('TopThree', 'topthree@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 200, NULL, 3),
 ('MidUser', 'miduser@test.com', '$2b$10$/IIob1RdNbuy5Dv/7.44FOX9iCp1wFTZLk9iJAI4ixzyowS1/BSVK', 'user', 150, NULL, 4),
