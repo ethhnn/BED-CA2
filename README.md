@@ -7,6 +7,8 @@
 
 The platform encourages healthy real-life habits by allowing users to complete wellness challenges to earn points, care for digital companions, evolve creatures, purchase items, compete on leaderboards, and interact through a community forum.
 
+**NOTE**: Images are all original and handdrawn for this project.
+
 This project combines a **RESTful backend**, **JWT authentication**, **MySQL relational data**, and a **dynamic frontend** built with vanilla JavaScript and Bootstrap.
 
 ---
