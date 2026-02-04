@@ -61,3 +61,12 @@ module.exports.updateChallengeById = (data, callback) =>{
     pool.query(SQLSTATEMENT, VALUES, callback);
 }
 
+module.exports.getChallengeById = (data, callback) => {
+    const SQLSTATEMENT = `
+    SELECT * FROM WellnessChallenge
+    WHERE challenge_id = ?;
+    `;
+    const VALUES = [data.challenge_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+}
+

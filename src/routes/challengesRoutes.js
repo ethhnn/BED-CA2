@@ -28,7 +28,7 @@ router.post("/",
 router.get('/admin/:challenge_id',
   jwtMiddleware.verifyToken,
   checkAdminMiddleware.verifyAdminOrRootAdmin, 
-  userCompletionController.getChallengeById 
+  wellnessChallengeController.getChallengeById
 );
 
 // ==========================================

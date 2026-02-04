@@ -142,3 +142,22 @@ module.exports.updateChallengeById = (req,res) =>{
     
         wellnessChallengeModel.updateChallengeById(data, callback);
 }
+
+module.exports.getChallengeById = (req, res) => {
+    const data = {
+        challenge_id: req.params.challenge_id
+    };
+
+    const callback = (error, results) => {
+        if (error) {
+            console.error("Error getChallengeById:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({ message: "Challenge not found" });
+        }
+        res.status(200).json(results);
+    };
+
+    wellnessChallengeModel.getChallengeById(data, callback);
+};
